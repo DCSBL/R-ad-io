@@ -1,0 +1,57 @@
+# Architecture
+
+## From radio to playlist
+
+1. `RadioPlayer` plays the stream and hands every piece of sound to `TalkClassifier`.
+2. `TalkClassifier` makes it 16 kHz mono. `LogMelStream` turns that into patches of 0.7 seconds, and a small network
+   gives each patch a chance of talk, on the phone.
+3. `TalkMeter` averages 8 seconds into music or talk. `SwitchRules` waits for "Meld na" and then gives one advice.
+4. `Mixer` follows it: a notification for the playlist, or straight back to the radio when there is music for 12
+   seconds.
+
+While the playlist plays, the radio goes on at 66 dB down instead of muted. The network looks at the shape of the
+sound and not the volume, so it still knows when the music is back.
+
+## Why not Apple's SoundAnalysis
+
+Developers report that it stops when the phone locks, because it wants the graphics chip
+([1](https://developer.apple.com/forums/thread/765376), [2](https://developer.apple.com/forums/thread/811582)).
+Our network runs on the CPU only.
+
+## How good is the detection
+
+Measured with the original network on 23 speech clips and 28 pieces of game music, average over 8 seconds:
+
+| Sound | Called talk (above 0.4) |
+|---|---|
+| Plain speech | 100% |
+| Speech over music, 15 dB louder | 76% |
+| Speech over music, 5 dB louder | 45% |
+| Music | 7% |
+
+No real radio, no Dutch and hardly any singing in that test. The network cannot tell an ad from a presenter; only
+the length of the talk separates them. Expect to change `Limits.swift` after listening to real stations.
+
+## Network connections
+
+| To | When | What for |
+|---|---|---|
+| The chosen station, such as `icecast.omroep.nl` or `stream.100p.nl` | while radio or playlist plays | the stream |
+| Apple Music, through MusicKit | choosing and playing a playlist | your library and the music |
+
+Nothing else. No analytics, no server of our own. 192 kbps is about 84 MB an hour.
+
+## Standard parts
+
+| Part | Licence | Why |
+|---|---|---|
+| [AudioStreaming](https://github.com/dimitris-c/AudioStreaming) | MIT | plays Icecast, reads titles and gives us the sound, which AVPlayer does not reliably do for live streams |
+| [inaSpeechSegmenter](https://github.com/ina-foss/inaSpeechSegmenter) 0.6.8, speech and music network | MIT | trained on broadcast sound; converted with `tools/convert_model.py` |
+| MusicKit, Core ML, Accelerate | Apple | |
+
+## Known limits
+
+- A connection that drops while the phone is locked may not come back: without sound iOS can pause the app before the
+  retry after 3 seconds.
+- The two station addresses come from public lists, not from the stations.
+- The app needs permission from the stations before it goes to anyone outside the team.
