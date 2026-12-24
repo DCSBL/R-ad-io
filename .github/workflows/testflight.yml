@@ -1,0 +1,45 @@
+name: TestFlight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    name: Send a build to TestFlight
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+      - name: Test the radio rules
+        run: swift test --package-path Packages/RadioCore
+      - name: Write the App Store Connect key
+        env:
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+        run: |
+          umask 077
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.p8"
+      - name: Archive the app
+        run: >
+          xcodebuild archive -project RadioMixup.xcodeproj -scheme RadioMixup
+          -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/RadioMixup.xcarchive"
+          -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8"
+          -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+          DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" -quiet
+      - name: Upload the build
+        run: |
+          plutil -insert teamID -string "$TEAM_ID" Config/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/RadioMixup.xcarchive" \
+            -exportOptionsPlist Config/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+      - name: Remove the App Store Connect key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"

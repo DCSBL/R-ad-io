@@ -1,0 +1,578 @@
+{
+  "sourceLanguage": "nl",
+  "strings": {
+    "app.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio-mixup"
+          }
+        }
+      }
+    },
+    "detection.byItself": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wissel zonder te vragen"
+          }
+        }
+      }
+    },
+    "detection.byItself.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een proef. Je afspeellijst start dan vanzelf, zonder melding."
+          }
+        }
+      }
+    },
+    "detection.log": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logboek"
+          }
+        }
+      }
+    },
+    "detection.log.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog niks. Zet de radio aan."
+          }
+        }
+      }
+    },
+    "detection.talk": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kans op praat"
+          }
+        }
+      }
+    },
+    "detection.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detectie"
+          }
+        }
+      }
+    },
+    "detection.track": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel van de zender"
+          }
+        }
+      }
+    },
+    "playlist.choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een afspeellijst"
+          }
+        }
+      }
+    },
+    "playlist.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We mogen nog niet bij Apple Music. Zet het aan in Instellingen, dan staan je afspeellijsten hier."
+          }
+        }
+      }
+    },
+    "playlist.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je hebt nog geen afspeellijsten. Maak er een in de app Muziek, dan zie je hem hier."
+          }
+        }
+      }
+    },
+    "playlist.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je afspeellijsten laden lukt nu niet. Kijk of je een Apple Music-abonnement hebt en of je verbinding hebt."
+          }
+        }
+      }
+    },
+    "playlist.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspeellijst"
+          }
+        }
+      }
+    },
+    "playlist.play %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel %@"
+          }
+        }
+      }
+    },
+    "playlist.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probeer opnieuw"
+          }
+        }
+      }
+    },
+    "playlist.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Instellingen"
+          }
+        }
+      }
+    },
+    "playlist.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspeellijsten"
+          }
+        }
+      }
+    },
+    "problem.audio": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het geluid start niet. Probeer het zo nog eens."
+          }
+        }
+      }
+    },
+    "problem.connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De verbinding is weg. We proberen het steeds opnieuw."
+          }
+        }
+      }
+    },
+    "problem.detection": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praat herkennen werkt nu niet. De radio doet het wel."
+          }
+        }
+      }
+    },
+    "problem.music": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music start niet. Open de app Muziek even en probeer het dan opnieuw."
+          }
+        }
+      }
+    },
+    "problem.playlistGone": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze afspeellijst staat niet meer in je bibliotheek. Kies een andere."
+          }
+        }
+      }
+    },
+    "radio.back %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug naar %@"
+          }
+        }
+      }
+    },
+    "radio.play": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel"
+          }
+        }
+      }
+    },
+    "radio.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
+    },
+    "station.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg zender toe"
+          }
+        }
+      }
+    },
+    "station.address": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres van de stream"
+          }
+        }
+      }
+    },
+    "station.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het adres begint met https en gaat direct naar de stream. Je vindt het vaak op de site van de zender."
+          }
+        }
+      }
+    },
+    "station.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe heet de zender?"
+          }
+        }
+      }
+    },
+    "station.problem.nameTooLong %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die naam is te lang, houd het bij %lld tekens."
+          }
+        }
+      }
+    },
+    "station.problem.noAddress": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is geen adres van een stream. Het lijkt op https://stream.zender.nl/live.mp3."
+          }
+        }
+      }
+    },
+    "station.problem.noName": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geef de zender een naam."
+          }
+        }
+      }
+    },
+    "station.problem.notSecure": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De iPhone speelt alleen adressen die met https beginnen. Kijk of de zender die ook heeft."
+          }
+        }
+      }
+    },
+    "station.problem.playlistFile": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit adres is een lijst met streams. Open het bestand en neem het adres dat erin staat."
+          }
+        }
+      }
+    },
+    "station.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haal weg"
+          }
+        }
+      }
+    },
+    "station.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaar"
+          }
+        }
+      }
+    },
+    "stations.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zenders"
+          }
+        }
+      }
+    },
+    "status.connecting": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinden"
+          }
+        }
+      }
+    },
+    "status.listening": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luistert mee"
+          }
+        }
+      }
+    },
+    "status.music": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muziek"
+          }
+        }
+      }
+    },
+    "status.musicOnRadio": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is weer muziek op de radio"
+          }
+        }
+      }
+    },
+    "status.stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staat uit"
+          }
+        }
+      }
+    },
+    "status.talk": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praat of reclame"
+          }
+        }
+      }
+    },
+    "status.talkOnRadio": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op de radio is nog geen muziek"
+          }
+        }
+      }
+    },
+    "status.track %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        }
+      }
+    },
+    "talk.after": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meld na"
+          }
+        }
+      }
+    },
+    "talk.body %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel %@ tot er weer muziek is."
+          }
+        }
+      }
+    },
+    "talk.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praat de radio langer door, dan krijg je een melding om je afspeellijst te starten. Is er weer muziek, dan komt de radio terug. De radio loopt intussen door en gebruikt data."
+          }
+        }
+      }
+    },
+    "talk.play": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel afspeellijst"
+          }
+        }
+      }
+    },
+    "talk.seconds %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld seconden"
+          }
+        }
+      }
+    },
+    "talk.section": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bij praat en reclame"
+          }
+        }
+      }
+    },
+    "talk.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praat of reclame op %@"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

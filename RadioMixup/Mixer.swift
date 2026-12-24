@@ -1,0 +1,254 @@
+import Foundation
+import Observation
+import RadioCore
+
+/// The one place that changes what is playing. Screens read it and call its functions.
+@MainActor @Observable
+final class Mixer {
+    /// The source a person hears, nil when everything is stopped.
+    private(set) var playing: Source?
+    private(set) var isConnecting = false
+    private(set) var content = Content.unknown
+    private(set) var talkAverage: Float = 0
+    private(set) var title = ""
+    /// A translation key for what went wrong, nil when all is well.
+    private(set) var problem: String?
+    private(set) var stations: [Station]
+    private(set) var station: Station
+    private(set) var playlist: ChosenPlaylist?
+
+    var talkSeconds: Int {
+        didSet { UserDefaults.standard.set(talkSeconds, forKey: Keys.talkSeconds) }
+    }
+
+    /// Experiment, off by default. Apple's guideline 4.5.2 wants a person to start Apple Music,
+    /// so this has to go before the app is offered to anyone outside the team.
+    var switchesByItself: Bool {
+        didSet { UserDefaults.standard.set(switchesByItself, forKey: Keys.switchesByItself) }
+    }
+
+    let log = DetectionLog()
+
+    @ObservationIgnored private let radio = RadioPlayer()
+    @ObservationIgnored private let music = PlaylistPlayer()
+    @ObservationIgnored private let notifier = TalkNotifier()
+    @ObservationIgnored private var classifier: TalkClassifier?
+    @ObservationIgnored private var meter = TalkMeter()
+    @ObservationIgnored private var rules = SwitchRules()
+    @ObservationIgnored private var resumeAfterInterruption: Source?
+
+    private enum Keys {
+        static let ownStations = "ownStations"
+        static let station = "station"
+        static let playlist = "playlist"
+        static let talkSeconds = "talkSeconds"
+        static let switchesByItself = "switchesByItself"
+    }
+
+    init() {
+        let own: [Station] = Self.load(Keys.ownStations) ?? []
+        let all = Station.builtIn + own
+        let saved: Station? = Self.load(Keys.station)
+        stations = all
+        station = all.first { $0 == saved } ?? all[0]
+        playlist = Self.load(Keys.playlist)
+        let seconds = UserDefaults.standard.integer(forKey: Keys.talkSeconds)
+        talkSeconds = Limits.talkChoices.contains(seconds) ? seconds : Limits.defaultTalkSeconds
+        switchesByItself = UserDefaults.standard.bool(forKey: Keys.switchesByItself)
+
+        radio.onEvent = { [weak self] in self?.handle($0) }
+        notifier.onAccept = { [weak self] in await self?.playPlaylist() }
+        do {
+            let classifier = try TalkClassifier { [weak self] result in
+                Task { @MainActor [weak self] in self?.judge(result) }
+            }
+            self.classifier = classifier
+            radio.onAudio = { classifier.analyse($0) }
+        } catch {
+            problem = "problem.detection"
+            log.add("model: \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: What a person can do
+
+    func choose(_ station: Station) {
+        self.station = station
+        Self.save(station, Keys.station)
+        if playing != nil { playRadio(reconnect: true) }
+    }
+
+    func add(_ station: Station) {
+        guard !stations.contains(where: { $0.url == station.url }) else { return choose(station) }
+        stations.append(station)
+        saveOwnStations()
+        choose(station)
+    }
+
+    func canRemove(_ station: Station) -> Bool {
+        !Station.builtIn.contains(station)
+    }
+
+    func remove(_ station: Station) {
+        guard canRemove(station) else { return }
+        stations.removeAll { $0 == station }
+        saveOwnStations()
+        if self.station == station { choose(stations[0]) }
+    }
+
+    func choose(_ playlist: ChosenPlaylist) async {
+        self.playlist = playlist
+        Self.save(playlist, Keys.playlist)
+        await notifier.askPermission()
+    }
+
+    func playRadio(reconnect: Bool = false) {
+        problem = nil
+        if playing == .playlist { music.pause() }
+        do {
+            if playing == nil || reconnect {
+                title = ""
+                startJudging()
+                isConnecting = true
+                try radio.play(station)
+            } else {
+                try radio.setAudible(true)
+            }
+            playing = .radio
+            notifier.withdraw()
+            rules.sourceChanged(time: now)
+            log.add("radio")
+        } catch {
+            fail("problem.audio", error)
+        }
+    }
+
+    func playPlaylist() async {
+        guard playing == .radio, let playlist else { return }
+        problem = nil
+        notifier.withdraw()
+        do {
+            // Quiet and mixable first, otherwise the Music app would end our stream and with it the detection.
+            try radio.setAudible(false)
+            try await music.play(playlist)
+            // Someone may have stopped while Apple Music was starting.
+            guard playing == .radio else { return music.pause() }
+            playing = .playlist
+            rules.sourceChanged(time: now)
+            log.add("playlist")
+        } catch {
+            try? radio.setAudible(true)
+            problem = error is PlaylistPlayer.Missing ? "problem.playlistGone" : "problem.music"
+            log.add("music: \(error.localizedDescription)")
+        }
+    }
+
+    func stop() {
+        if playing == .playlist { music.pause() }
+        radio.stop()
+        notifier.withdraw()
+        playing = nil
+        isConnecting = false
+        content = .unknown
+        talkAverage = 0
+        title = ""
+        log.add("stop")
+    }
+
+    func playlists() async throws -> [ChosenPlaylist] {
+        try await music.playlists()
+    }
+
+    // MARK: What the radio tells
+
+    private func handle(_ event: RadioPlayer.Event) {
+        switch event {
+        case .started:
+            isConnecting = false
+            problem = nil
+            log.add("connected")
+        case .title(let title):
+            self.title = title
+            log.add("title: \(title)")
+        case .lost(let reason):
+            guard playing != nil else { return }
+            isConnecting = true
+            problem = "problem.connection"
+            log.add("lost: \(reason)")
+        case .interrupted:
+            resumeAfterInterruption = playing
+            if playing != nil { stop() }
+        case .interruptionEnded(let shouldResume):
+            // Only back to the radio: Apple Music is started by a person.
+            if shouldResume, resumeAfterInterruption == .radio { playRadio() }
+            resumeAfterInterruption = nil
+        case .outputGone, .stopPressed:
+            if playing != nil { stop() }
+        case .playPressed:
+            if playing == nil { playRadio() }
+        }
+    }
+
+    private func judge(_ result: Result<Float, any Error>) {
+        guard let playing, !isConnecting else { return }
+        switch result {
+        case .failure(let error):
+            log.countFailure(error)
+        case .success(let score):
+            log.countScore()
+            let before = meter.content
+            meter.add(score)
+            content = meter.content
+            talkAverage = meter.average
+            if content == .music { notifier.withdraw() }
+            if before != content { log.add("\(content.rawValue) \(String(format: "%.2f", talkAverage))") }
+            let advice = rules.advice(content: content, playing: playing, talkSeconds: talkSeconds, time: now)
+            if let advice { follow(advice) }
+        }
+    }
+
+    private func follow(_ advice: Source) {
+        log.add("advice: \(advice.rawValue)")
+        switch advice {
+        case .radio:
+            playRadio()
+        case .playlist:
+            guard let playlist else { return }
+            if switchesByItself {
+                Task { await playPlaylist() }
+            } else {
+                notifier.offer(playlist.name, station: station.name)
+            }
+        }
+    }
+
+    private func startJudging() {
+        classifier?.reset()
+        meter = TalkMeter()
+        rules = SwitchRules()
+        content = .unknown
+        talkAverage = 0
+    }
+
+    private func fail(_ key: String, _ error: any Error) {
+        stop()
+        problem = key
+        log.add("\(key): \(error.localizedDescription)")
+    }
+
+    private var now: Double { ProcessInfo.processInfo.systemUptime }
+
+    // MARK: Keeping choices
+
+    private func saveOwnStations() {
+        Self.save(stations.filter(canRemove), Keys.ownStations)
+    }
+
+    private static func save(_ value: some Encodable, _ key: String) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(value), forKey: key)
+    }
+
+    private static func load<Value: Decodable>(_ key: String) -> Value? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(Value.self, from: $0) }
+    }
+}
