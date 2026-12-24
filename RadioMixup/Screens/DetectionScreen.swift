@@ -20,6 +20,11 @@ struct DetectionScreen: View {
                 } footer: {
                     Text("detection.byItself.help")
                 }
+                Section {
+                    Toggle("detection.spotify", isOn: $mixer.usesSpotify)
+                } footer: {
+                    Text("detection.spotify.help")
+                }
                 Section("detection.log") {
                     if mixer.log.lines.isEmpty { Text("detection.log.empty").foregroundStyle(.secondary) }
                     ForEach(Array(mixer.log.lines.enumerated().reversed()), id: \.offset) { _, line in

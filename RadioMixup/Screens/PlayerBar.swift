@@ -4,6 +4,7 @@ import SwiftUI
 /// What is playing now, with play or stop and the change to the other source.
 struct PlayerBar: View {
     @Environment(Mixer.self) private var mixer
+    @Environment(\.openURL) private var openURL
     let choosePlaylist: () -> Void
 
     var body: some View {
@@ -12,7 +13,7 @@ struct PlayerBar: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: name).font(.headline).lineLimit(1)
-                        Text(status).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                        Text(status).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
@@ -50,6 +51,8 @@ struct PlayerBar: View {
         Button {
             if mixer.playing == .playlist {
                 mixer.playRadio()
+            } else if mixer.needsSpotifyOpen {
+                mixer.openSpotify { openURL($0) }
             } else if mixer.playlist == nil {
                 choosePlaylist()
             } else {
@@ -64,6 +67,7 @@ struct PlayerBar: View {
 
     private var changeTitle: LocalizedStringKey {
         if mixer.playing == .playlist { return "radio.back \(mixer.station.name)" }
+        if mixer.needsSpotifyOpen { return "spotify.open" }
         guard let playlist = mixer.playlist else { return "playlist.choose" }
         return "playlist.play \(playlist.name)"
     }
