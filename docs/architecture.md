@@ -74,4 +74,6 @@ Nothing else. No analytics, no server of our own. 192 kbps is about 84 MB an hou
 - A connection that drops while the phone is locked may not come back: without sound iOS can pause the app before the
   retry after 3 seconds.
 - The station addresses come from public lists, not from the stations.
+- Qmusic is not in the list: its stream answered GitHub once and then no more. Add it by hand with
+  `https://stream.qmusic.nl/qmusic/mp3`; the app knows that it sends the title first.
 - The app needs permission from the stations before it goes to anyone outside the team.
