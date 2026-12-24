@@ -26,7 +26,7 @@ public struct Station: Codable, Hashable, Identifiable, Sendable {
             name: "KINK",
             url: URL(string: "https://playerservices.streamtheworld.com/api/livestream-redirect/KINK.mp3")!
         ),
-        Station(name: "Qmusic", url: URL(string: "https://stream.qmusic.nl/qmusic/mp3")!),
+        Station(name: "Qmusic", url: URL(string: "https://icecast-qmusicnl-cdp.triple-it.nl/Qmusic_nl_live_96.mp3")!),
         Station(
             name: "Radio 10",
             url: URL(string: "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3")!
@@ -46,7 +46,7 @@ public struct Station: Codable, Hashable, Identifiable, Sendable {
 
     /// Qmusic and Joe send `Title - ARTIST`, the others the other way round.
     var sendsTitleFirst: Bool {
-        ["stream.qmusic.nl", "stream.joe.nl"].contains(url.host())
+        ["icecast-qmusicnl-cdp.triple-it.nl", "stream.joe.nl"].contains(url.host())
     }
 
     /// What is wrong with a typed or pasted station.
