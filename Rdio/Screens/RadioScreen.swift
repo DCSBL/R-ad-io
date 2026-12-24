@@ -15,6 +15,21 @@ struct RadioScreen: View {
         @Bindable var mixer = mixer
         NavigationStack {
             List {
+                Section {
+                    Picker("talk.action", selection: $mixer.talkAction) {
+                        Text("talk.action.lower").tag(TalkAction.lower)
+                        Text("talk.action.mute").tag(TalkAction.mute)
+                        Text("talk.action.playlist").tag(TalkAction.playlist)
+                    }
+                    if mixer.talkAction == .playlist { playlistRow }
+                    Picker("talk.after", selection: $mixer.talkSeconds) {
+                        ForEach(Limits.talkChoices, id: \.self) { Text("talk.seconds \($0)").tag($0) }
+                    }
+                } header: {
+                    Text("talk.section")
+                } footer: {
+                    Text(mixer.talkAction == .playlist ? "talk.footer.playlist" : "talk.footer.quiet")
+                }
                 Section("stations.title") {
                     ForEach(mixer.stations) { station in
                         StationRow(station: station, isChosen: station == mixer.station) { mixer.choose(station) }
@@ -26,31 +41,12 @@ struct RadioScreen: View {
                                 }
                             }
                     }
-                    Button("station.add", systemImage: "plus") { sheet = .station }
-                }
-                Section {
-                    Button { sheet = .playlist } label: {
-                        LabeledContent("playlist.label") {
-                            if let playlist = mixer.playlist {
-                                Text(verbatim: playlist.name)
-                            } else {
-                                Text("playlist.choose")
-                            }
-                        }
-                    }
-                    .tint(.primary)
-                    Picker("talk.after", selection: $mixer.talkSeconds) {
-                        ForEach(Limits.talkChoices, id: \.self) { Text("talk.seconds \($0)").tag($0) }
-                    }
-                } header: {
-                    Text("talk.section")
-                } footer: {
-                    Text("talk.footer")
                 }
             }
             .navigationTitle("app.title")
             .toolbar {
                 Button("detection.title", systemImage: "waveform") { sheet = .detection }
+                Button("station.add", systemImage: "plus") { sheet = .station }
             }
             .safeAreaBar(edge: .bottom) { PlayerBar { sheet = .playlist } }
         }
@@ -61,6 +57,19 @@ struct RadioScreen: View {
             case .detection: DetectionScreen()
             }
         }
+    }
+
+    private var playlistRow: some View {
+        Button { sheet = .playlist } label: {
+            LabeledContent("playlist.label") {
+                if let playlist = mixer.playlist {
+                    Text(verbatim: playlist.name)
+                } else {
+                    Text("playlist.choose")
+                }
+            }
+        }
+        .tint(.primary)
     }
 }
 

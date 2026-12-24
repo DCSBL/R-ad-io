@@ -4,7 +4,6 @@ import SwiftUI
 /// What is playing now, with play or stop and the change to the other source.
 struct PlayerBar: View {
     @Environment(Mixer.self) private var mixer
-    @Environment(\.openURL) private var openURL
     let choosePlaylist: () -> Void
 
     var body: some View {
@@ -49,10 +48,10 @@ struct PlayerBar: View {
 
     private var change: some View {
         Button {
-            if mixer.playing == .playlist {
+            if mixer.playing != .radio {
                 mixer.playRadio()
-            } else if mixer.needsSpotifyOpen {
-                mixer.openSpotify { openURL($0) }
+            } else if mixer.talkAction != .playlist {
+                mixer.quieten()
             } else if mixer.playlist == nil {
                 choosePlaylist()
             } else {
@@ -66,8 +65,13 @@ struct PlayerBar: View {
     }
 
     private var changeTitle: LocalizedStringKey {
-        if mixer.playing == .playlist { return "radio.back \(mixer.station.name)" }
-        if mixer.needsSpotifyOpen { return "spotify.open" }
+        switch (mixer.playing, mixer.talkAction) {
+        case (.playlist, _): return "radio.back \(mixer.station.name)"
+        case (.quiet, _): return "radio.louder"
+        case (_, .lower): return "radio.lower"
+        case (_, .mute): return "radio.mute"
+        case (_, .playlist): break
+        }
         guard let playlist = mixer.playlist else { return "playlist.choose" }
         return "playlist.play \(playlist.name)"
     }
@@ -83,9 +87,11 @@ struct PlayerBar: View {
         switch (playing, mixer.content) {
         case (.playlist, .music): return "status.musicOnRadio"
         case (.playlist, _): return "status.talkOnRadio"
-        case (.radio, .unknown): return "status.listening"
+        case (.quiet, _): return mixer.talkAction == .mute ? "status.muted" : "status.lowered"
         case (.radio, .talk): return "status.talk"
-        case (.radio, .music): return mixer.title.isEmpty ? "status.music" : "status.track \(mixer.title)"
+        case (.radio, let content):
+            if let track = mixer.track { return "status.track \(track.artist) \(track.title)" }
+            return content == .music ? "status.music" : "status.listening"
         }
     }
 }

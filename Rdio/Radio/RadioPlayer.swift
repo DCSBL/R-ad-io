@@ -8,7 +8,7 @@ import RadioCore
 final class RadioPlayer {
     enum Event {
         case started
-        case title(String)
+        case track(Track?)
         case lost(String)
         case interrupted
         case interruptionEnded(shouldResume: Bool)
@@ -31,10 +31,15 @@ final class RadioPlayer {
     /// About 66 dB down: inaudible under music, while the detection still gets sound. At 0 it would get silence.
     private static let inaudible: Float = 0.0005
 
+    /// Loud enough to know what it is about, soft enough to talk over.
+    private static let soft: Float = 0.12
+
     private let player = AudioPlayer()
     private let session = AVAudioSession.sharedInstance()
     private var station: Station?
     private var retry: Task<Void, Never>?
+    private var fade: Task<Void, Never>?
+    private var track: Track?
 
     init() {
         player.delegate = self
@@ -44,6 +49,7 @@ final class RadioPlayer {
 
     func play(_ station: Station) throws {
         self.station = station
+        track = nil
         try setAudible(true)
         connect()
     }
@@ -52,6 +58,7 @@ final class RadioPlayer {
         station = nil
         retry?.cancel()
         retry = nil
+        fade?.cancel()
         player.stop()
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         try? session.setActive(false, options: .notifyOthersOnDeactivation)
@@ -72,8 +79,31 @@ final class RadioPlayer {
             try session.setCategory(.playback, options: .mixWithOthers)
             try session.setActive(true)
         }
+        fade?.cancel()
         player.volume = audible ? 1 : Self.inaudible
-        updateNowPlaying(title: nil)
+        updateNowPlaying()
+    }
+
+    /// Turns the radio down or silent while it stays the app that is playing.
+    func quieten(_ action: TalkAction) {
+        fade(to: action == .lower ? Self.soft : Self.inaudible)
+    }
+
+    func louder() {
+        fade(to: 1)
+    }
+
+    /// Half a second, because a jump in volume startles.
+    private func fade(to volume: Float) {
+        fade?.cancel()
+        let from = player.volume
+        fade = Task { [weak self] in
+            for step in 1...10 {
+                self?.player.volume = from + (volume - from) * Float(step) / 10
+                try? await Task.sleep(for: .milliseconds(50))
+                guard !Task.isCancelled else { return }
+            }
+        }
     }
 
     private func connect() {
@@ -93,14 +123,18 @@ final class RadioPlayer {
         }
     }
 
-    private func updateNowPlaying(title: String?) {
+    private func updateNowPlaying() {
         guard let station else { return }
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: station.name,
             MPNowPlayingInfoPropertyIsLiveStream: true,
             MPNowPlayingInfoPropertyPlaybackRate: 1.0,
         ]
-        if let title, !title.isEmpty { info[MPMediaItemPropertyArtist] = title }
+        if let track {
+            info[MPMediaItemPropertyTitle] = track.title
+            info[MPMediaItemPropertyArtist] = track.artist
+            info[MPMediaItemPropertyAlbumTitle] = station.name
+        }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
@@ -156,8 +190,10 @@ extension RadioPlayer: AudioPlayerDelegate {
     nonisolated func audioPlayerDidReadMetadata(player: AudioPlayer, metadata: [String: String]) {
         guard let title = metadata["StreamTitle"] else { return }
         Task { @MainActor in
-            updateNowPlaying(title: title)
-            onEvent(.title(title))
+            guard let station else { return }
+            track = Track(streamTitle: title, station: station)
+            updateNowPlaying()
+            onEvent(.track(track))
         }
     }
 

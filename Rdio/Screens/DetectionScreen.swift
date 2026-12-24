@@ -13,7 +13,7 @@ struct DetectionScreen: View {
                     LabeledContent("detection.talk") {
                         Text(Double(mixer.talkAverage), format: .percent.precision(.fractionLength(0))).monospacedDigit()
                     }
-                    LabeledContent("detection.track") { Text(verbatim: mixer.title.isEmpty ? "-" : mixer.title) }
+                    LabeledContent("detection.track") { Text(verbatim: mixer.track.map { "\($0.artist) - \($0.title)" } ?? "-") }
                 }
                 Section {
                     Toggle("detection.byItself", isOn: $mixer.switchesByItself)

@@ -7,15 +7,20 @@ final class TalkNotifier: NSObject {
     var onAccept: () async -> Void = {}
 
     private static let id = "talk"
+    /// Opens the app too, because only an open app can wake Spotify.
+    private static let openingCategory = "talk-opening"
     private static let playAction = "play"
     private let center = UNUserNotificationCenter.current()
 
     override init() {
         super.init()
         center.delegate = self
-        let play = UNNotificationAction(identifier: Self.playAction, title: String(localized: "talk.play"))
+        let title = String(localized: "talk.play")
+        let play = UNNotificationAction(identifier: Self.playAction, title: title)
+        let open = UNNotificationAction(identifier: Self.playAction, title: title, options: .foreground)
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.id, actions: [play], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.openingCategory, actions: [open], intentIdentifiers: []),
         ])
     }
 
@@ -23,11 +28,11 @@ final class TalkNotifier: NSObject {
         _ = try? await center.requestAuthorization(options: [.alert, .sound])
     }
 
-    func offer(_ playlist: String, station: String) {
+    func offer(_ playlist: ChosenPlaylist, station: String) {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "talk.title \(station)")
-        content.body = String(localized: "talk.body \(playlist)")
-        content.categoryIdentifier = Self.id
+        content.body = String(localized: "talk.body \(playlist.name)")
+        content.categoryIdentifier = playlist.service == .spotify ? Self.openingCategory : Self.id
         content.sound = .default
         center.add(UNNotificationRequest(identifier: Self.id, content: content, trigger: nil))
     }

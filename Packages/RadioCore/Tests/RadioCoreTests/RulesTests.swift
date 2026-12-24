@@ -21,31 +21,66 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(meter.content, .music)
     }
 
-    func testAdvisesThePlaylistOncePerStretchOfTalk() {
+    func testLeavesTheRadioOncePerStretchOfTalk() {
         var rules = SwitchRules()
-        XCTAssertNil(rules.advice(content: .talk, playing: .radio, talkSeconds: 20, time: 0))
-        XCTAssertNil(rules.advice(content: .talk, playing: .radio, talkSeconds: 20, time: 19))
-        XCTAssertEqual(rules.advice(content: .talk, playing: .radio, talkSeconds: 20, time: 20), .playlist)
-        XCTAssertNil(rules.advice(content: .talk, playing: .radio, talkSeconds: 20, time: 60))
-        XCTAssertNil(rules.advice(content: .music, playing: .radio, talkSeconds: 20, time: 70))
-        XCTAssertNil(rules.advice(content: .talk, playing: .radio, talkSeconds: 20, time: 80))
-        XCTAssertEqual(rules.advice(content: .talk, playing: .radio, talkSeconds: 20, time: 100), .playlist)
+        func advice(_ content: Content, _ time: Double) -> SwitchRules.Advice? {
+            rules.advice(content: content, playing: .radio, talkSeconds: 20, time: time)
+        }
+        XCTAssertNil(advice(.talk, 0))
+        XCTAssertNil(advice(.talk, 19))
+        XCTAssertEqual(advice(.talk, 20), .leaveRadio)
+        XCTAssertNil(advice(.talk, 60))
+        XCTAssertNil(advice(.music, 70))
+        XCTAssertNil(advice(.talk, 80))
+        XCTAssertEqual(advice(.talk, 100), .leaveRadio)
     }
 
-    func testReturnsToTheRadioWhenMusicLasts() {
-        var rules = SwitchRules()
-        _ = rules.advice(content: .talk, playing: .playlist, talkSeconds: 20, time: 0)
-        XCTAssertNil(rules.advice(content: .music, playing: .playlist, talkSeconds: 20, time: 5))
-        XCTAssertNil(rules.advice(content: .talk, playing: .playlist, talkSeconds: 20, time: 10))
-        XCTAssertNil(rules.advice(content: .music, playing: .playlist, talkSeconds: 20, time: 15))
-        XCTAssertEqual(rules.advice(content: .music, playing: .playlist, talkSeconds: 20, time: 27), .radio)
+    func testReturnsWhenMusicLastsAndSoonerWhenOnlyTurnedDown() {
+        for (source, seconds) in [(Source.playlist, Limits.musicBeforeReturn), (.quiet, Limits.musicBeforeLouder)] {
+            var rules = SwitchRules()
+            func advice(_ content: Content, _ time: Double) -> SwitchRules.Advice? {
+                rules.advice(content: content, playing: source, talkSeconds: 20, time: time)
+            }
+            XCTAssertNil(advice(.talk, 0))
+            XCTAssertNil(advice(.music, 10))
+            XCTAssertNil(advice(.talk, 10 + seconds - 1))
+            XCTAssertNil(advice(.music, 50))
+            XCTAssertNil(advice(.music, 50 + seconds - 1))
+            XCTAssertEqual(advice(.music, 50 + seconds), .returnToRadio)
+        }
     }
 
-    func testChoosingThePlaylistDuringMusicCountsFromThatMoment() {
+    func testKeepsWhatAPersonChoseUntilTheRadioChanges() {
         var rules = SwitchRules()
-        _ = rules.advice(content: .music, playing: .radio, talkSeconds: 20, time: 0)
-        rules.sourceChanged(time: 100)
-        XCTAssertNil(rules.advice(content: .music, playing: .playlist, talkSeconds: 20, time: 101))
+        func advice(_ content: Content, _ source: Source, _ time: Double) -> SwitchRules.Advice? {
+            rules.advice(content: content, playing: source, talkSeconds: 20, time: time)
+        }
+        // Sound back on during talk: not turned down again for the same talk.
+        XCTAssertNil(advice(.talk, .quiet, 0))
+        rules.sourceChanged()
+        XCTAssertNil(advice(.talk, .radio, 100))
+        // The playlist during music: stays, and only returns after the next talk.
+        XCTAssertNil(advice(.music, .radio, 110))
+        rules.sourceChanged()
+        XCTAssertNil(advice(.music, .playlist, 200))
+        XCTAssertNil(advice(.talk, .playlist, 210))
+        XCTAssertNil(advice(.music, .playlist, 220))
+        XCTAssertEqual(advice(.music, .playlist, 240), .returnToRadio)
+    }
+
+    func testReadsTheSongAsEveryStationSendsIt() throws {
+        func track(_ text: String, _ name: String) throws -> Track? {
+            Track(streamTitle: text, station: try XCTUnwrap(Station.builtIn.first { $0.name == name }))
+        }
+        let doors = try track("The Doors - Touch Me", "NPO Radio 2")
+        XCTAssertEqual(doors?.artist, "The Doors")
+        XCTAssertEqual(doors?.title, "Touch Me")
+        let marley = try track("One Love  - BOB MARLEY & THE WAILERS", "Joe")
+        XCTAssertEqual(marley?.artist, "BOB MARLEY & THE WAILERS")
+        XCTAssertEqual(marley?.title, "One Love")
+        XCTAssertNil(try track("NPO Radio 2 - NPO Radio 2 Top 2000 - NPO", "NPO Radio 2"))
+        XCTAssertNil(try track("", "KINK"))
+        XCTAssertNil(try track("Alternative Rock Radio", "KINK"))
     }
 
     func testCleansAPastedAddress() throws {

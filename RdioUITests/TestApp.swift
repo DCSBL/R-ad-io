@@ -3,10 +3,16 @@ import XCTest
 /// The app as the tests drive it: in Dutch, and with the choices of an earlier test set back.
 @MainActor
 enum TestApp {
-    static func launched(keepChoices: Bool = false) -> XCUIApplication {
+    static func launched(
+        talkAction: String = "lower", spotify: Bool = false, keepChoices: Bool = false
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(nl)", "-AppleLocale", "nl_NL"]
-        if !keepChoices { app.launchArguments += ["-usesSpotify", "NO", "-talkSeconds", "20"] }
+        if !keepChoices {
+            app.launchArguments += [
+                "-usesSpotify", spotify ? "YES" : "NO", "-talkSeconds", "20", "-talkAction", talkAction,
+            ]
+        }
         app.launch()
         XCTAssertTrue(app.buttons["Speel"].waitForExistence(timeout: 30))
         return app
