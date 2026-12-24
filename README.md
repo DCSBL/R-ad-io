@@ -10,3 +10,6 @@ until the music is back. Native Swift, iOS 26 and up.
 Open `RadioMixup.xcodeproj` in Xcode 26 or later. Run the rules without a phone:
 
     swift test --package-path Packages/RadioCore
+
+Run the UI tests in Xcode with Cmd+U. Checks runs both on every pull request and keeps the screenshots of every screen
+with the run.
