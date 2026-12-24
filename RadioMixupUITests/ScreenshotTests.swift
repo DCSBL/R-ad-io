@@ -28,18 +28,18 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Voeg zender toe"].tap()
         XCTAssertTrue(app.buttons["Bewaar"].waitForExistence(timeout: 5))
         keep("2-add-station-\(look)")
-        app.closeSheet()
+        app.closeSheet("Voeg zender toe")
 
         app.turnOnSpotify()
         keep("3-detection-\(look)")
-        app.closeSheet()
+        app.closeSheet("Detectie")
 
         app.openPlaylists()
         XCTAssertTrue(app.buttons["Spotify"].waitForExistence(timeout: 5))
         app.buttons["Spotify"].tap()
         XCTAssertTrue(app.buttons["Kopieer"].waitForExistence(timeout: 5))
         keep("4-spotify-\(look)")
-        app.closeSheet()
+        app.closeSheet("Afspeellijsten")
 
         // The real station, so what the status says in this picture depends on the network. That is not checked.
         app.buttons["Speel"].tap()

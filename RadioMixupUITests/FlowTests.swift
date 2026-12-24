@@ -18,7 +18,8 @@ final class FlowTests: XCTestCase {
         address.tap()
         address.typeText("http://stream.example.nl/live.mp3")
         app.buttons["Bewaar"].tap()
-        XCTAssertTrue(app.staticTexts.containing(text: "alleen adressen die met https beginnen").waitForExistence(timeout: 5))
+        let onlySecure = app.staticTexts.containing(text: "alleen adressen die met https beginnen")
+        XCTAssertTrue(onlySecure.waitForExistence(timeout: 5))
 
         address.tap()
         address.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40))
@@ -58,10 +59,10 @@ final class FlowTests: XCTestCase {
         app.openPlaylists()
         XCTAssertTrue(app.navigationBars["Afspeellijsten"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Spotify"].exists)
-        app.closeSheet()
+        app.closeSheet("Afspeellijsten")
 
         app.turnOnSpotify()
-        app.closeSheet()
+        app.closeSheet("Detectie")
         app.openPlaylists()
         XCTAssertTrue(app.buttons["Spotify"].waitForExistence(timeout: 5))
         app.buttons["Spotify"].tap()

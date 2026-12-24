@@ -15,8 +15,12 @@ enum RadioApp {
 
 @MainActor
 extension XCUIApplication {
-    func closeSheet() {
-        navigationBars.buttons.element(boundBy: 0).tap()
+    /// Closes the screen with this title and waits until it is gone, because a tap during the animation gets lost.
+    func closeSheet(_ title: String) {
+        let bar = navigationBars[title]
+        XCTAssertTrue(bar.exists, debugDescription)
+        bar.buttons.firstMatch.tap()
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 5), debugDescription)
     }
 
     /// Opens the playlists. iOS asks for Apple Music the first time.
@@ -26,16 +30,17 @@ extension XCUIApplication {
         if allow.waitForExistence(timeout: 5) { allow.tap() }
     }
 
-    /// Turns on the Spotify experiment and closes the screen again.
+    /// Opens the Detectie screen and turns on the Spotify experiment.
     func turnOnSpotify() {
         buttons["Detectie"].tap()
         let spotify = switches["Spotify"]
-        XCTAssertTrue(spotify.waitForExistence(timeout: 5))
+        XCTAssertTrue(navigationBars["Detectie"].waitForExistence(timeout: 5), debugDescription)
+        XCTAssertTrue(spotify.waitForExistence(timeout: 5), debugDescription)
         XCTAssertEqual(spotify.value as? String, "0")
         // The row is one switch for the test, but only its right end reacts.
         spotify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         let isOn = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: spotify)
-        XCTAssertEqual(XCTWaiter.wait(for: [isOn], timeout: 5), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [isOn], timeout: 5), .completed, debugDescription)
     }
 
     private func expectation(for predicate: NSPredicate, evaluatedWith object: Any) -> XCTestExpectation {

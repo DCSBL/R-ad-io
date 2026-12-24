@@ -46,6 +46,8 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO \
             -resultBundlePath "$RUNNER_TEMP/result.xcresult" > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
               grep -E 'error:|Test Case.*(passed|failed)' "$RUNNER_TEMP/xcodebuild.log" | sort -u
+              echo "Screen at the first failure:"
+              grep -m1 -A90 'error: -\[' "$RUNNER_TEMP/xcodebuild.log"
               exit 1
             }
           grep -E 'Test Case.*passed' "$RUNNER_TEMP/xcodebuild.log"
