@@ -3,9 +3,9 @@ import Foundation
 
 /// One sign-in at Spotify with PKCE, so no client secret is needed on the phone.
 public struct SpotifyLogin: Sendable {
-    public static let scheme = "radio-mixup-login"
+    public static let scheme = "rdio-login"
     /// Has to be in the Spotify app of the person exactly like this.
-    public static let redirect = "radio-mixup-login://callback"
+    public static let redirect = "rdio-login://callback"
     /// Reading playlists, seeing where Spotify can play, and play and pause. Nothing else.
     static let scopes = "playlist-read-private playlist-read-collaborative user-read-playback-state user-modify-playback-state"
 

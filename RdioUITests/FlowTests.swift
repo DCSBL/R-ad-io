@@ -8,7 +8,7 @@ final class FlowTests: XCTestCase {
     }
 
     func testAddsAndRemovesAStation() {
-        let app = RadioApp.launched()
+        let app = TestApp.launched()
         app.buttons["Voeg zender toe"].tap()
         let name = app.textFields["Hoe heet de zender?"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
@@ -36,7 +36,7 @@ final class FlowTests: XCTestCase {
     }
 
     func testStartsAndStopsTheRadio() {
-        let app = RadioApp.launched()
+        let app = TestApp.launched()
         app.buttons["Speel"].tap()
         XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 5))
         app.buttons["Stop"].tap()
@@ -44,18 +44,18 @@ final class FlowTests: XCTestCase {
     }
 
     func testRemembersAfterHowMuchTalk() {
-        var app = RadioApp.launched(keepChoices: true)
+        var app = TestApp.launched(keepChoices: true)
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Meld na'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["45 seconden"].waitForExistence(timeout: 5))
         app.buttons["45 seconden"].tap()
         XCTAssertTrue(app.descendants(matching: .any).containing(text: "45 seconden").waitForExistence(timeout: 5))
         app.terminate()
-        app = RadioApp.launched(keepChoices: true)
+        app = TestApp.launched(keepChoices: true)
         XCTAssertTrue(app.descendants(matching: .any).containing(text: "45 seconden").waitForExistence(timeout: 5))
     }
 
     func testSpotifyIsHiddenUntilTheExperimentIsOn() {
-        let app = RadioApp.launched()
+        let app = TestApp.launched()
         app.openPlaylists()
         XCTAssertTrue(app.navigationBars["Afspeellijsten"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Spotify"].exists)

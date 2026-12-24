@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct RadioMixupApp: App {
+struct RdioApp: App {
     @State private var mixer = Mixer()
 
     var body: some Scene {
