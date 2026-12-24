@@ -27,14 +27,14 @@ jobs:
         run: >
           xcodebuild test -project RadioMixup.xcodeproj -scheme RadioMixup
           -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO
-          -resultBundlePath "$RUNNER_TEMP/result.xcresult" -quiet
+          -resultBundlePath "$RUNNER_TEMP/result.xcresult"
       - name: Collect the screenshots
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/raw" "$RUNNER_TEMP/screenshots"
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path "$RUNNER_TEMP/raw"
           cd "$RUNNER_TEMP/raw"
-          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' manifest.json |
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' manifest.json | grep -E '[0-9]-[a-z-]+-(light|dark)_' |
             while IFS=$'\t' read -r file name; do cp "$file" "../screenshots/${name%%_*}.${file##*.}"; done
           ls -la ../screenshots
       - name: Upload the screenshots

@@ -35,7 +35,10 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Detectie"].tap()
         let spotify = app.switches["Spotify"]
         XCTAssertTrue(spotify.waitForExistence(timeout: 5))
-        if spotify.value as? String == "0" { spotify.switches.firstMatch.tap() }
+        if spotify.value as? String == "0" {
+            // The row is one switch for the test, but only its right end reacts.
+            spotify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        }
         keep("3-detection-\(look)")
         close()
 
