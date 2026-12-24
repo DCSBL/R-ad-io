@@ -47,7 +47,7 @@ Spotify app on the phone what to play through the Web API, never a speaker elsew
 ## Song titles
 
 Most stations send artist and title in the stream. `Track` reads them. Qmusic and Joe send the title first, NPO sends
-the programme between songs, KINK sent nothing when checked. `tools/check_stations.py` shows what every station sends.
+the programme between songs. `tools/check_stations.py` shows what every station sends.
 
 The titles are not used for the detection yet. The log keeps them next to it, to see whether they are on time.
 

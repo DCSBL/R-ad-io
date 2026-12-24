@@ -8,6 +8,7 @@ Reads the addresses from Station.swift, or from the command line when given. Fai
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 
 SOURCE = "Packages/RadioCore/Sources/RadioCore/Station.swift"
@@ -39,7 +40,12 @@ def main():
     broken = 0
     for url in urls:
         try:
-            kind, rate, size, titles = listen(url)
+            try:
+                kind, rate, size, titles = listen(url)
+            except (TimeoutError, urllib.error.URLError) as error:
+                print("again ", url, error, flush=True)
+                time.sleep(10)
+                kind, rate, size, titles = listen(url)
             good = size > 10_000 and "audio" in kind
             print("ok    " if good else "BROKEN", url, kind, rate, size, titles[:3], flush=True)
         except Exception as error:

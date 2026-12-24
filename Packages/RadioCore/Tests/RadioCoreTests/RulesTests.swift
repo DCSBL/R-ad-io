@@ -79,6 +79,8 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(marley?.artist, "BOB MARLEY & THE WAILERS")
         XCTAssertEqual(marley?.title, "One Love")
         XCTAssertNil(try track("NPO Radio 2 - NPO Radio 2 Top 2000 - NPO", "NPO Radio 2"))
+        XCTAssertNil(try track("NPO FunX - FunX Vibes - NPO,FunX", "NPO FunX"))
+        XCTAssertEqual(try track("'Bee Gees - Stayin' Alive'", "NPO Radio 5")?.title, "Stayin' Alive")
         XCTAssertNil(try track("", "KINK"))
         XCTAssertNil(try track("Alternative Rock Radio", "KINK"))
     }

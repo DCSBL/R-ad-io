@@ -18,7 +18,7 @@ public struct Station: Codable, Hashable, Identifiable, Sendable {
         Station(name: "NPO 3FM", url: URL(string: "https://icecast.omroep.nl/3fm-bb-mp3")!),
         Station(name: "NPO Radio 5", url: URL(string: "https://icecast.omroep.nl/radio5-bb-mp3")!),
         Station(name: "NPO Klassiek", url: URL(string: "https://icecast.omroep.nl/radio4-bb-mp3")!),
-        Station(name: "FunX", url: URL(string: "https://icecast.omroep.nl/funx-bb-mp3")!),
+        Station(name: "NPO FunX", url: URL(string: "https://icecast.omroep.nl/funx-bb-mp3")!),
         Station(name: "100% NL", url: URL(string: "https://stream.100p.nl/100pctnl.mp3")!),
         Station(name: "100% NL Non-stop", url: URL(string: "https://stream.100p.nl/web02_mp3")!),
         Station(name: "Joe", url: URL(string: "https://stream.joe.nl/joe/mp3")!),

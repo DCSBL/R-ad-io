@@ -43,6 +43,7 @@ extension XCUIApplication {
         XCTAssertTrue(navigationBars["Detectie"].waitForExistence(timeout: 5), debugDescription)
         XCTAssertTrue(spotify.waitForExistence(timeout: 5), debugDescription)
         XCTAssertEqual(spotify.value as? String, "0")
+        spotify.waitUntilStill()
         // The row is one switch for the test, but only its right end reacts.
         spotify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         let isOn = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: spotify)
@@ -51,5 +52,17 @@ extension XCUIApplication {
 
     private func expectation(for predicate: NSPredicate, evaluatedWith object: Any) -> XCTestExpectation {
         XCTNSPredicateExpectation(predicate: predicate, object: object)
+    }
+}
+
+@MainActor
+private extension XCUIElement {
+    /// A tap at a place misses while the screen still slides in.
+    func waitUntilStill() {
+        var last = CGRect.null
+        for _ in 0..<20 where last != frame {
+            last = frame
+            _ = XCTWaiter.wait(for: [XCTestExpectation(description: "still")], timeout: 0.3)
+        }
     }
 }
