@@ -32,12 +32,23 @@ Measured with the original network on 23 speech clips and 28 pieces of game musi
 No real radio, no Dutch and hardly any singing in that test. The network cannot tell an ad from a presenter; only
 the length of the talk separates them. Expect to change `Limits.swift` after listening to real stations.
 
+## Spotify
+
+An experiment for personal use, see the hard rule in `AGENTS.md`. You sign in with a developer app of your own, with
+PKCE and without a client secret. The refresh token is in the keychain and lasts 180 days. The app then tells the
+Spotify app on the phone what to play through the Web API, never a speaker elsewhere.
+
+- Spotify has to be awake. When its app has been closed or quiet for a while, the phone is not in the list of devices
+  and the app asks you to open Spotify. That cannot be done from the lock screen.
+- Needs Premium. A developer app allows five accounts, added under User Management.
+
 ## Network connections
 
 | To | When | What for |
 |---|---|---|
 | The chosen station, such as `icecast.omroep.nl` or `stream.100p.nl` | while radio or playlist plays | the stream |
 | Apple Music, through MusicKit | choosing and playing a playlist | your library and the music |
+| `accounts.spotify.com`, `api.spotify.com` | only with the Spotify experiment on | sign-in, your playlists, play and pause |
 
 Nothing else. No analytics, no server of our own. 192 kbps is about 84 MB an hour.
 
