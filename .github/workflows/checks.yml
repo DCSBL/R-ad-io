@@ -2,6 +2,8 @@ name: Checks
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,16 +14,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ios:
-    name: Build and test the iOS app
+  swift:
+    name: Run the Swift tests
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for keys in the code
+        run: |
+          if git ls-files | grep -iE '\.(p8|p12|pem|key|mobileprovision|env)$'; then exit 1; fi
+          if git grep -lE -e '-----BEGIN [A-Z ]*PRIVATE KEY'; then exit 1; fi
       - name: Test the radio rules
         run: swift test --package-path Packages/RadioCore
-      - name: Build the app
-        run: >
-          xcodebuild build -project RadioMixup.xcodeproj -scheme RadioMixup
-          -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
+
+  ui:
+    name: Run the UI tests
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the app and walk through it
+        run: |
+          set -o pipefail
+          xcodebuild test -project RadioMixup.xcodeproj -scheme RadioMixup \
+            -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/result.xcresult" > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
+              grep -E 'error:|Test Case.*(passed|failed)' "$RUNNER_TEMP/xcodebuild.log" | sort -u
+              exit 1
+            }
+          grep -E 'Test Case.*passed' "$RUNNER_TEMP/xcodebuild.log"
+      - name: Collect the screenshots
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/raw" "$RUNNER_TEMP/screenshots"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path "$RUNNER_TEMP/raw"
+          cd "$RUNNER_TEMP/raw"
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' manifest.json |
+            grep -E '[0-9]-[a-z-]+-(light|dark)_' |
+            while IFS=$'\t' read -r file name; do cp "$file" "../screenshots/${name%%_*}.png"; done
+          ls -la ../screenshots
+      - name: Upload the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
