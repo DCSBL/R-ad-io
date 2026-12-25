@@ -12,7 +12,18 @@
         }
       }
     },
-    "detection.log": {
+    "debug.address": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres van de stream"
+          }
+        }
+      }
+    },
+    "debug.log": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
@@ -23,7 +34,7 @@
         }
       }
     },
-    "detection.log.empty": {
+    "debug.log.empty": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
@@ -34,7 +45,7 @@
         }
       }
     },
-    "detection.talk": {
+    "debug.talk": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
@@ -45,24 +56,79 @@
         }
       }
     },
-    "detection.title": {
+    "debug.title": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detectie"
+            "value": "Debug"
           }
         }
       }
     },
-    "detection.track": {
+    "debug.track": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Titel van de zender"
+          }
+        }
+      }
+    },
+    "now.connecting": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(verbinden)"
+          }
+        }
+      }
+    },
+    "now.lowered": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(zachter)"
+          }
+        }
+      }
+    },
+    "now.muted": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(stil)"
+          }
+        }
+      }
+    },
+    "now.stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(uit)"
+          }
+        }
+      }
+    },
+    "now.talk": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(geen muziek)"
           }
         }
       }
@@ -151,6 +217,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop"
+          }
+        }
+      }
+    },
+    "settings.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instellingen"
           }
         }
       }
@@ -287,13 +364,13 @@
         }
       }
     },
-    "status.connecting": {
+    "status.chooseStation": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinden"
+            "value": "Tik op een zender"
           }
         }
       }
@@ -309,17 +386,6 @@
         }
       }
     },
-    "status.lowered": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zachter tot er weer muziek is"
-          }
-        }
-      }
-    },
     "status.music": {
       "extractionState": "manual",
       "localizations": {
@@ -327,28 +393,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muziek"
-          }
-        }
-      }
-    },
-    "status.muted": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stil tot er weer muziek is"
-          }
-        }
-      }
-    },
-    "status.stopped": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Staat uit"
           }
         }
       }
@@ -364,13 +408,13 @@
         }
       }
     },
-    "status.track %@ %@": {
+    "status.untilMusic": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ - %2$@"
+            "value": "Tot er weer muziek is"
           }
         }
       }
@@ -436,7 +480,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De radio wordt vanzelf weer harder als er muziek is. Praat rond het hele uur of langer dan anderhalve minuut telt als reclame en nieuws."
+            "value": "De radio wordt vanzelf weer harder als er muziek is."
           }
         }
       }

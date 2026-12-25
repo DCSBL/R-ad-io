@@ -28,6 +28,6 @@ The lock screen and AirPlay only work on a real iPhone.
 
 1. Choose NPO Radio 2 and press play.
 2. Lock the phone for 15 minutes, with some talk in it. Check that the radio goes down and comes back.
-3. Open Detectie. Every minute should have about 175 scores, also in the lines with `[background]`.
+3. Open Instellingen > Debug. Every minute should have about 175 scores, also in the lines with `[background]`.
 4. Send the radio to an AirPlay speaker and back. It should go on after a short gap.
 5. Share the log and use it to set `Limits.swift`.

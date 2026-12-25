@@ -1,29 +1,23 @@
 import RadioCore
 import SwiftUI
 
-/// What is playing now, with AirPlay, play or stop, and a button to turn it down or back up.
+/// The station, with a button to turn it down or back up, AirPlay, and play or stop.
 struct PlayerBar: View {
     @Environment(Mixer.self) private var mixer
 
     var body: some View {
-        GlassEffectContainer(spacing: 12) {
-            VStack(spacing: 12) {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: mixer.station.name).font(.headline).lineLimit(1)
-                        Text(status).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .combine)
-                    AirPlayButton().frame(width: 44, height: 44).accessibilityIdentifier("airplay")
-                    playOrStop
-                }
-                .padding(.leading, 20)
-                .padding([.vertical, .trailing], 12)
-                .glassEffect(in: .rect(cornerRadius: 28))
-                if mixer.playing != nil { change }
-            }
+        HStack(spacing: 4) {
+            Text(verbatim: mixer.station.name)
+                .font(.headline)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if mixer.playing != nil { change }
+            AirPlayButton().frame(width: 44, height: 44).accessibilityIdentifier("airplay")
+            playOrStop.padding(.leading, 4)
         }
+        .padding(.leading, 24)
+        .padding([.vertical, .trailing], 8)
+        .glassEffect(in: .capsule)
         .padding(.horizontal)
         .padding(.bottom, 8)
         .animation(.default, value: mixer.playing)
@@ -40,7 +34,8 @@ struct PlayerBar: View {
             )
             .labelStyle(.iconOnly)
             .font(.title2)
-            .frame(width: 32, height: 32)
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: 36, height: 36)
         }
         .buttonStyle(.borderedProminent)
         .buttonBorderShape(.circle)
@@ -50,10 +45,14 @@ struct PlayerBar: View {
         Button {
             mixer.change(to: mixer.playing == .quiet ? .full : .quiet)
         } label: {
-            Text(changeTitle).lineLimit(1).frame(maxWidth: .infinity)
+            Label(changeTitle, systemImage: changeSymbol)
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
         }
-        .buttonStyle(.glass)
-        .controlSize(.large)
+        .tint(.primary)
     }
 
     private var changeTitle: LocalizedStringKey {
@@ -61,13 +60,9 @@ struct PlayerBar: View {
         return mixer.talkAction == .lower ? "radio.lower" : "radio.mute"
     }
 
-    private var status: LocalizedStringKey {
-        if let problem = mixer.problem { return LocalizedStringKey(problem) }
-        guard let playing = mixer.playing else { return "status.stopped" }
-        if mixer.isConnecting { return "status.connecting" }
-        if playing == .quiet { return mixer.talkAction == .mute ? "status.muted" : "status.lowered" }
-        if mixer.content == .talk { return "status.talk" }
-        if let track = mixer.track { return "status.track \(track.artist) \(track.title)" }
-        return mixer.content == .music ? "status.music" : "status.listening"
+    /// How loud the radio is now, as on the volume controls of iOS.
+    private var changeSymbol: String {
+        if mixer.playing == .full { return "speaker.wave.3.fill" }
+        return mixer.talkAction == .lower ? "speaker.wave.1.fill" : "speaker.slash.fill"
     }
 }

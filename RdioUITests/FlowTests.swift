@@ -43,14 +43,24 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.buttons["Speel"].waitForExistence(timeout: 5))
     }
 
+    func testStartsWithATapOnAStation() {
+        let app = TestApp.launched()
+        app.buttons["NPO 3FM"].tap()
+        XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["NPO 3FM"].isSelected)
+        app.buttons["Stop"].tap()
+    }
+
     func testRemembersAfterHowMuchTalk() {
         var app = TestApp.launched(keepChoices: true)
+        app.openSettings()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Na,' OR label == 'Na'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["45 seconden"].waitForExistence(timeout: 5))
         app.buttons["45 seconden"].tap()
         XCTAssertTrue(app.descendants(matching: .any).containing(text: "45 seconden").waitForExistence(timeout: 5))
         app.terminate()
         app = TestApp.launched(keepChoices: true)
+        app.openSettings()
         XCTAssertTrue(app.descendants(matching: .any).containing(text: "45 seconden").waitForExistence(timeout: 5))
     }
 
@@ -70,9 +80,11 @@ final class FlowTests: XCTestCase {
     func testRemembersWhenToGoQuiet() {
         for name in ["Bij reclame en nieuws", "Bij presentatoren"] {
             var app = TestApp.launched(keepChoices: true)
+            app.openSettings()
             let value = app.flip(name)
             app.terminate()
             app = TestApp.launched(keepChoices: true)
+            app.openSettings()
             XCTAssertEqual(app.switches[name].value as? String, value)
         }
     }

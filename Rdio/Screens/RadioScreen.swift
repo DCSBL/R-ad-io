@@ -1,38 +1,26 @@
 import RadioCore
 import SwiftUI
 
-/// The whole app: what to do without music, the stations, and a bar with what is playing.
+/// The first screen: what is playing, the stations, and a bar to control it.
 struct RadioScreen: View {
     @Environment(Mixer.self) private var mixer
     @State private var sheet: Sheet?
 
     private enum Sheet: String, Identifiable {
-        case station, detection
+        case station, settings
         var id: Self { self }
     }
 
     var body: some View {
-        @Bindable var mixer = mixer
         NavigationStack {
             List {
-                Section {
-                    Toggle("talk.ads", isOn: $mixer.quietForAdsAndNews)
-                    Toggle("talk.presenter", isOn: $mixer.quietForPresenter)
-                    Picker("talk.action", selection: $mixer.talkAction) {
-                        Text("talk.action.lower").tag(TalkAction.lower)
-                        Text("talk.action.mute").tag(TalkAction.mute)
-                    }
-                    Picker("talk.after", selection: $mixer.talkSeconds) {
-                        ForEach(Limits.talkChoices, id: \.self) { Text("talk.seconds \($0)").tag($0) }
-                    }
-                } header: {
-                    Text("talk.section")
-                } footer: {
-                    Text("talk.footer")
-                }
+                Section { NowPlaying() }
                 Section("stations.title") {
                     ForEach(mixer.stations) { station in
-                        StationRow(station: station, isChosen: station == mixer.station) { mixer.choose(station) }
+                        StationRow(station: station, isChosen: station == mixer.station) {
+                            mixer.choose(station)
+                            if mixer.playing == nil { mixer.play() }
+                        }
                             .swipeActions {
                                 if mixer.canRemove(station) {
                                     Button("station.remove", systemImage: "trash", role: .destructive) {
@@ -45,15 +33,15 @@ struct RadioScreen: View {
             }
             .navigationTitle("app.title")
             .toolbar {
-                Button("detection.title", systemImage: "waveform") { sheet = .detection }
                 Button("station.add", systemImage: "plus") { sheet = .station }
+                Button("settings.title", systemImage: "gearshape") { sheet = .settings }
             }
             .safeAreaBar(edge: .bottom) { PlayerBar() }
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .station: AddStationScreen()
-            case .detection: DetectionScreen()
+            case .settings: SettingsScreen()
             }
         }
     }
@@ -69,7 +57,7 @@ private struct StationRow: View {
             HStack {
                 Text(verbatim: station.name)
                 Spacer()
-                if isChosen { Image(systemName: "checkmark").foregroundStyle(.tint) }
+                if isChosen { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) }
             }
             .contentShape(.rect)
         }
