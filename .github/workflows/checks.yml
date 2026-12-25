@@ -39,6 +39,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # A fresh runner sometimes does not know its simulators yet, and then the tests find no iPhone.
+      - name: Start the simulator
+        run: |
+          for try in 1 2 3; do
+            xcrun simctl bootstatus 'iPhone 17' -b && exit 0
+            sleep 20
+          done
+          xcrun simctl list devices
+          exit 1
       - name: Build the app and walk through it
         run: |
           set -o pipefail
