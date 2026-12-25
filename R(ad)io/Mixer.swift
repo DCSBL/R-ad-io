@@ -28,16 +28,6 @@ final class Mixer {
         didSet { UserDefaults.standard.set(talkSeconds, forKey: Keys.talkSeconds) }
     }
 
-    /// Whether the radio goes quiet for ads and news.
-    var quietForAdsAndNews: Bool {
-        didSet { UserDefaults.standard.set(quietForAdsAndNews, forKey: Keys.quietForAdsAndNews) }
-    }
-
-    /// Whether the radio goes quiet when a presenter talks.
-    var quietForPresenter: Bool {
-        didSet { UserDefaults.standard.set(quietForPresenter, forKey: Keys.quietForPresenter) }
-    }
-
     let log = DetectionLog()
 
     @ObservationIgnored private let radio = RadioPlayer()
@@ -51,8 +41,6 @@ final class Mixer {
         static let station = "station"
         static let talkAction = "talkAction"
         static let talkSeconds = "talkSeconds"
-        static let quietForAdsAndNews = "quietForAdsAndNews"
-        static let quietForPresenter = "quietForPresenter"
     }
 
     init() {
@@ -64,8 +52,6 @@ final class Mixer {
         talkAction = UserDefaults.standard.string(forKey: Keys.talkAction).flatMap { TalkAction(rawValue: $0) } ?? .lower
         let seconds = UserDefaults.standard.integer(forKey: Keys.talkSeconds)
         talkSeconds = Limits.talkChoices.contains(seconds) ? seconds : Limits.defaultTalkSeconds
-        quietForAdsAndNews = Self.isOn(Keys.quietForAdsAndNews)
-        quietForPresenter = Self.isOn(Keys.quietForPresenter)
 
         radio.onEvent = { [weak self] in self?.handle($0) }
         do {
@@ -189,11 +175,9 @@ final class Mixer {
             content = contentJudge.content
             talkAverage = contentJudge.average
             if before != content { log.add("\(content.rawValue) \(String(format: "%.2f", talkAverage))") }
-            let advice = rules.advice(
-                content: content, now: playing, quietFor: quietKinds, talkSeconds: talkSeconds, time: now,
-                minuteOfHour: (Date.now.timeIntervalSince1970 / 60).truncatingRemainder(dividingBy: 60)
-            )
-            if let advice { apply(advice) }
+            if let advice = rules.advice(content: content, now: playing, talkSeconds: talkSeconds, time: now) {
+                apply(advice)
+            }
         }
     }
 
@@ -203,24 +187,12 @@ final class Mixer {
         log.add(loudness == .quiet ? talkAction.rawValue : "louder")
     }
 
-    private var quietKinds: Set<TalkKind> {
-        var kinds: Set<TalkKind> = []
-        if quietForAdsAndNews { kinds.insert(.adsAndNews) }
-        if quietForPresenter { kinds.insert(.presenter) }
-        return kinds
-    }
-
     private var now: Double { ProcessInfo.processInfo.systemUptime }
 
     // MARK: Keeping choices
 
     private func saveOwnStations() {
         Self.save(stations.filter(canRemove), Keys.ownStations)
-    }
-
-    /// On until someone turns it off.
-    private static func isOn(_ key: String) -> Bool {
-        UserDefaults.standard.object(forKey: key) == nil || UserDefaults.standard.bool(forKey: key)
     }
 
     private static func save(_ value: some Encodable, _ key: String) {

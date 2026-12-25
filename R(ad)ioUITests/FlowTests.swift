@@ -77,18 +77,6 @@ final class FlowTests: XCTestCase {
         }
     }
 
-    func testRemembersWhenToGoQuiet() {
-        for name in ["Bij reclame en nieuws", "Bij presentatoren"] {
-            var app = TestApp.launched(keepChoices: true)
-            app.openSettings()
-            let value = app.flip(name)
-            app.terminate()
-            app = TestApp.launched(keepChoices: true)
-            app.openSettings()
-            XCTAssertEqual(app.switches[name].value as? String, value)
-        }
-    }
-
     func testOffersAirPlay() {
         let app = TestApp.launched()
         XCTAssertTrue(app.descendants(matching: .any)["airplay"].firstMatch.exists, app.debugDescription)

@@ -21,14 +21,10 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(meter.content, .music)
     }
 
-    /// Feeds the rules one moment. Half past the hour unless told otherwise.
     private func advice(
-        _ rules: inout SwitchRules, _ content: Content, _ loudness: Loudness, _ time: Double,
-        for kinds: Set<TalkKind> = [.adsAndNews, .presenter], minute: Double = 30
+        _ rules: inout SwitchRules, _ content: Content, _ loudness: Loudness, _ time: Double
     ) -> Loudness? {
-        rules.advice(
-            content: content, now: loudness, quietFor: kinds, talkSeconds: 20, time: time, minuteOfHour: minute
-        )
+        rules.advice(content: content, now: loudness, talkSeconds: 20, time: time)
     }
 
     func testGoesQuietDuringTalkAndComesBackWithMusic() {
@@ -54,33 +50,6 @@ final class RulesTests: XCTestCase {
         XCTAssertNil(advice(&rules, .talk, .quiet, 210))
         XCTAssertNil(advice(&rules, .music, .quiet, 220))
         XCTAssertEqual(advice(&rules, .music, .quiet, 223), .full)
-    }
-
-    func testOnlyAdsAndNewsLeavesPresentersAlone() {
-        var rules = SwitchRules()
-        XCTAssertNil(advice(&rules, .talk, .full, 0, for: [.adsAndNews]))
-        XCTAssertNil(advice(&rules, .talk, .full, 89, for: [.adsAndNews]))
-        XCTAssertEqual(advice(&rules, .talk, .full, 90, for: [.adsAndNews]), .quiet)
-
-        for minute in [54.0, 59.9, 0, 6.9] {
-            var rules = SwitchRules()
-            XCTAssertNil(advice(&rules, .talk, .full, 0, for: [.adsAndNews], minute: minute))
-            XCTAssertEqual(advice(&rules, .talk, .full, 20, for: [.adsAndNews], minute: minute), .quiet)
-        }
-    }
-
-    func testOnlyPresentersComesBackForAdsAndNews() {
-        var rules = SwitchRules()
-        XCTAssertNil(advice(&rules, .talk, .full, 0, for: [.presenter]))
-        XCTAssertEqual(advice(&rules, .talk, .full, 20, for: [.presenter]), .quiet)
-        XCTAssertEqual(advice(&rules, .talk, .quiet, 90, for: [.presenter]), .full)
-        XCTAssertNil(advice(&rules, .talk, .full, 200, for: [.presenter]))
-    }
-
-    func testNothingChosenDoesNothing() {
-        var rules = SwitchRules()
-        XCTAssertNil(advice(&rules, .talk, .full, 0, for: []))
-        XCTAssertNil(advice(&rules, .talk, .full, 500, for: []))
     }
 
     func testReadsTheSongAsEveryStationSendsIt() throws {

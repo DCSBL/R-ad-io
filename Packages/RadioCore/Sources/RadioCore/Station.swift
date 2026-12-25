@@ -48,8 +48,18 @@ public struct Station: Codable, Hashable, Identifiable, Sendable {
         ["stream.qmusic.nl", "stream.joe.nl"].contains(url.host())
     }
 
-    /// NPO sends its own name with the programme when no song plays.
-    var namesProgramme: Bool { url.host() == "icecast.omroep.nl" }
+    /// NPO takes the title away as soon as a song is over. Other stations often leave it there.
+    var titlesFollowSongs: Bool { url.host() == "icecast.omroep.nl" }
+
+    /// Whether this title means there is no music now. Each station has its own way, and most have none.
+    func saysNoMusic(_ title: String) -> Bool {
+        switch (url.host(), url.lastPathComponent) {
+        case ("icecast.omroep.nl", _): title.hasPrefix(name + " - ")
+        case ("stream.joe.nl", _): ["Ad break", "JOE nieuws"].contains(title)
+        case (_, "RADIO538.mp3"), (_, "SKYRADIO.mp3"), (_, "KINK.mp3"): title.isEmpty
+        default: false
+        }
+    }
 
     /// What is wrong with a typed or pasted station.
     public enum Problem: Error {
