@@ -6,22 +6,27 @@
 2. `TalkClassifier` makes it 16 kHz mono. `LogMelStream` turns that into patches of 0.7 seconds, and a small network
    gives each patch a chance of talk, on the phone.
 3. `TalkMeter` averages 8 seconds into music or talk. `ContentJudge` puts the titles in front of it.
-4. `SwitchRules` waits for "Na", looks which kind of talk it is, and says whether the radio should be quiet. After 3
-   seconds of music it is back.
+4. `SwitchRules` waits for "Na" and says the radio should be quiet. After 3 seconds of music it is back.
 5. `Mixer` follows it.
 
 Silent is 66 dB down instead of off. The network looks at the shape of the sound and not the volume, so it still knows
 when the music is back.
 
-## Ads and news, or a presenter
+## Why there is no choice between ads and a presenter
 
-Neither the titles nor the network can tell these apart, so `SwitchRules` goes by the clock. Talk between 54 minutes
-past and 7 past the hour, or longer than 90 seconds, counts as ads and news. The rest is a presenter.
+It was there for a day, by the clock. On 25 December 2026 we measured 14 stations for 130 minutes each, with speech
+recognition counting words such as "korting" and "journaal" to know what was really said: 68 pieces of ads and news,
+150 of something else. Every way to tell them apart was tested on stations it had not seen.
 
-This comes from 320 minutes of NPO Radio 2: five blocks, all from 55 or 56 minutes past and ten to eleven minutes long,
-and other talk of at most 75 seconds. Two limits follow from it. A presenter who talks around the hour counts as ads
-and news, and ads at another time are only known after 90 seconds. Commercial stations have ads at other times, so
-there it works less well.
+| Way | Ads and news right | The rest right |
+|---|---|---|
+| The clock and longer than 90 seconds | 93% | 81% |
+| A model on the values inside our network, 60 seconds of sound | 85% | 64% |
+| A model on loudness and changes, 60 seconds of sound | 70% | 72% |
+| The title of the station | only on Joe, Radio 538, Sky Radio and KINK | |
+
+DCSBL wants something reliable or nothing. So the radio goes quiet whenever there is no music. It was Christmas Day; a
+normal working day may have more ads.
 
 ## AirPlay
 
@@ -53,8 +58,25 @@ No real radio, no Dutch and hardly any singing in that test. Expect to change `L
 Most stations send artist and title in the stream. `Track` reads them. Qmusic and Joe send the title first, NPO sends
 the programme between songs. `tools/check_stations.py` shows what every station sends.
 
-NPO stations are judged by their titles first, with the network as backup, because they name the programme during
-talk, news and ads. On other stations the title of the last song stays, so there the network decides alone.
+A title can also say there is no music, and then it goes before the network:
+
+| Station | During ads and news |
+|---|---|
+| NPO | its own name and the programme, also when a presenter talks |
+| Joe | `Ad break` and `JOE nieuws` |
+| Radio 538, Sky Radio, KINK | an empty title |
+| The others | the last song stays, so only the network counts |
+
+This is how often the radio came back too early in a block of ads and news, in 130 minutes:
+
+| Station | Network alone | With the titles |
+|---|---|---|
+| Radio 538 | 14 | 4 |
+| Sky Radio | 8 | 0 |
+| Joe | 9 | 5 |
+| KINK | 5 | 3 |
+
+100% NL, Radio 10 and SLAM! have no such title and came back too early 10 or 11 times.
 
 Measured on 320 minutes of the Top 2000 with `tools/measure_station.py`, with "Na" at 10 seconds. What is talk comes
 from the scores of the network, nobody listened along:

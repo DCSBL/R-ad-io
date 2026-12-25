@@ -452,17 +452,6 @@
         }
       }
     },
-    "talk.ads": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bij reclame en nieuws"
-          }
-        }
-      }
-    },
     "talk.after": {
       "extractionState": "manual",
       "localizations": {
@@ -481,17 +470,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "De radio wordt vanzelf weer harder als er muziek is."
-          }
-        }
-      }
-    },
-    "talk.presenter": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bij presentatoren"
           }
         }
       }

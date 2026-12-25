@@ -11,8 +11,6 @@ struct SettingsScreen: View {
         NavigationStack {
             List {
                 Section {
-                    Toggle("talk.ads", isOn: $mixer.quietForAdsAndNews)
-                    Toggle("talk.presenter", isOn: $mixer.quietForPresenter)
                     Picker("talk.action", selection: $mixer.talkAction) {
                         Text("talk.action.lower").tag(TalkAction.lower)
                         Text("talk.action.mute").tag(TalkAction.mute)

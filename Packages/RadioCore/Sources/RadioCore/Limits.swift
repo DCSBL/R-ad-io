@@ -11,11 +11,6 @@ public enum Limits {
     public static let networkOverrulesTitle: Double = 15
     /// Music has to last this long before the radio comes back. Short, because coming back too early costs little.
     public static let musicBeforeLouder: Double = 3
-    /// Minutes past the hour between which talk counts as ads and news.
-    public static let hourBlockStart: Double = 54
-    public static let hourBlockEnd: Double = 7
-    /// Talk that lasts longer than this many seconds counts as ads and news at any time.
-    public static let longestPresenter: Double = 90
     /// Choices for "Na", in seconds of talk.
     public static let talkChoices = [5, 10, 20, 45]
     public static let defaultTalkSeconds = 10

@@ -1,8 +1,8 @@
 /// What the title in the stream says about the moment.
 public enum StreamTitle: Equatable, Sendable {
     case song(Track)
-    /// The name of the station and its programme: talk, news or ads.
-    case programme
+    /// The station says there is no music: talk, news or ads.
+    case noMusic
     /// Nothing that helps.
     case empty
 
@@ -10,16 +10,16 @@ public enum StreamTitle: Equatable, Sendable {
         if let track = Track(streamTitle: text, station: station) {
             self = .song(track)
         } else {
-            self = station.namesProgramme && text.hasPrefix(station.name + " - ") ? .programme : .empty
+            self = station.saysNoMusic(text) ? .noMusic : .empty
         }
     }
 }
 
-/// Decides between music and talk: by the titles for a station that also names its programmes, with the network as
-/// backup. For other stations a title stays there after the song, so the network decides alone.
+/// Decides between music and talk: by what the station says itself, with the network as backup.
 ///
-/// Measured on an hour of NPO Radio 2: titles and network agree 97% of the time. Titles come 5 to 10 seconds late, but
-/// hold through a whole block of ads, where the network takes jingles for music.
+/// A title that says there is no music counts for every station that sends one. A song only counts for NPO, because
+/// other stations leave it there while someone talks. Titles hold through a whole block of ads, where the network takes
+/// jingles for music. Measured on 25 December 2026, see docs/architecture.md.
 public struct ContentJudge {
     private var meter = TalkMeter()
     private var title = StreamTitle.empty
@@ -36,7 +36,7 @@ public struct ContentJudge {
         switch title {
         case .empty:
             return meter.content
-        case .programme:
+        case .noMusic:
             return meter.content == .music && seconds >= Limits.networkOverrulesTitle ? .music : .talk
         case .song:
             return meter.content == .talk && seconds >= Limits.networkOverrulesTitle ? .talk : .music
@@ -50,6 +50,6 @@ public struct ContentJudge {
     }
 
     public mutating func add(_ title: StreamTitle, of station: Station) {
-        self.title = station.namesProgramme ? title : .empty
+        if case .song = title, !station.titlesFollowSongs { self.title = .empty } else { self.title = title }
     }
 }

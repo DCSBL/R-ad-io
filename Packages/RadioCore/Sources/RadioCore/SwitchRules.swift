@@ -10,18 +10,6 @@ public enum TalkAction: String, CaseIterable, Sendable {
     case lower, mute
 }
 
-/// Two kinds of talk that can be told apart without understanding a word.
-public enum TalkKind: Sendable {
-    case adsAndNews, presenter
-
-    /// Around the whole hour, or longer than a presenter talks: ads and news. Measured on NPO Radio 2, where every
-    /// block started at 55 or 56 minutes past and took ten to eleven minutes, and other talk at most 75 seconds.
-    static func of(lasted: Double, minuteOfHour: Double) -> TalkKind {
-        let aroundTheHour = minuteOfHour >= Limits.hourBlockStart || minuteOfHour < Limits.hourBlockEnd
-        return aroundTheHour || lasted >= Limits.longestPresenter ? .adsAndNews : .presenter
-    }
-}
-
 /// Decides when the radio goes quiet and when it comes back.
 public struct SwitchRules {
     private var content = Content.unknown
@@ -32,8 +20,7 @@ public struct SwitchRules {
 
     /// Returns the loudness to change to, or nil to leave it. `time` is in seconds and only moves forward.
     public mutating func advice(
-        content: Content, now loudness: Loudness, quietFor kinds: Set<TalkKind>, talkSeconds: Int, time: Double,
-        minuteOfHour: Double
+        content: Content, now loudness: Loudness, talkSeconds: Int, time: Double
     ) -> Loudness? {
         if content != self.content {
             self.content = content
@@ -45,7 +32,7 @@ public struct SwitchRules {
         let wanted: Loudness
         switch content {
         case .talk where lasted >= Double(talkSeconds):
-            wanted = kinds.contains(.of(lasted: lasted, minuteOfHour: minuteOfHour)) ? .quiet : .full
+            wanted = .quiet
         case .music where lasted >= Limits.musicBeforeLouder:
             wanted = .full
         default:
