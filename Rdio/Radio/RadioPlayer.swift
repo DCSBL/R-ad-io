@@ -8,7 +8,7 @@ import RadioCore
 final class RadioPlayer {
     enum Event {
         case started
-        case track(Track?)
+        case title(StreamTitle)
         case lost(String)
         case interrupted
         case interruptionEnded(shouldResume: Bool)
@@ -191,9 +191,10 @@ extension RadioPlayer: AudioPlayerDelegate {
         guard let title = metadata["StreamTitle"] else { return }
         Task { @MainActor in
             guard let station else { return }
-            track = Track(streamTitle: title, station: station)
+            let title = StreamTitle(title, station: station)
+            if case .song(let song) = title { track = song } else { track = nil }
             updateNowPlaying()
-            onEvent(.track(track))
+            onEvent(.title(title))
         }
     }
 

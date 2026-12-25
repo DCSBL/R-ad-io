@@ -5,7 +5,7 @@
 1. `RadioPlayer` plays the stream and hands every piece of sound to `TalkClassifier`.
 2. `TalkClassifier` makes it 16 kHz mono. `LogMelStream` turns that into patches of 0.7 seconds, and a small network
    gives each patch a chance of talk, on the phone.
-3. `TalkMeter` averages 8 seconds into music or talk. `SwitchRules` waits for "Na" and then gives one advice.
+3. `TalkMeter` averages 8 seconds into music or talk. `ContentJudge` puts the titles in front of it. `SwitchRules` waits for "Na" and then gives one advice.
 4. `Mixer` follows it: turn the radio down, turn it silent, or a notification for the playlist. Back to normal after 3
    seconds of music, or 12 when a playlist plays.
 
@@ -49,7 +49,18 @@ Spotify app on the phone what to play through the Web API, never a speaker elsew
 Most stations send artist and title in the stream. `Track` reads them. Qmusic and Joe send the title first, NPO sends
 the programme between songs. `tools/check_stations.py` shows what every station sends.
 
-The titles are not used for the detection yet. The log keeps them next to it, to see whether they are on time.
+NPO stations are judged by their titles first, with the network as backup, because they name the programme during
+talk, news and ads. On other stations the title of the last song stays, so there the network decides alone.
+
+Measured on 70 minutes of the Top 2000 with `tools/measure_station.py`, with "Na" at 10 seconds:
+
+| | Titles and network | Network alone |
+|---|---|---|
+| Times the radio went quiet | 6, all real breaks | 11 |
+| Eleven minutes of ads and news | one stretch | broken up by a jingle |
+
+Titles come 5 to 10 seconds late, so the first seconds of a break and of the next song are missed. Only Radio 2 was
+measured, and by a computer: the app on a phone has its own delay.
 
 ## Network connections
 

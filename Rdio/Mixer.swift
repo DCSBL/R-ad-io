@@ -52,7 +52,7 @@ final class Mixer {
     @ObservationIgnored private let spotifyPlayer: SpotifyPlayer
     @ObservationIgnored private let notifier = TalkNotifier()
     @ObservationIgnored private var classifier: TalkClassifier?
-    @ObservationIgnored private var meter = TalkMeter()
+    @ObservationIgnored private var contentJudge = ContentJudge()
     @ObservationIgnored private var rules = SwitchRules()
     @ObservationIgnored private var resumeAfterInterruption: Source?
     /// The playlist start that is under way. Gone when a person does something else in the meantime.
@@ -283,9 +283,10 @@ final class Mixer {
             isConnecting = false
             problem = nil
             log.add("connected")
-        case .track(let track):
-            self.track = track
-            log.add("track: \(track.map { "\($0.artist) - \($0.title)" } ?? "none")")
+        case .title(let title):
+            if case .song(let song) = title { track = song } else { track = nil }
+            contentJudge.add(title, of: station)
+            log.add("track: \(track.map { "\($0.artist) - \($0.title)" } ?? "\(title)")")
         case .lost(let reason):
             guard playing != nil else { return }
             isConnecting = true
@@ -312,10 +313,10 @@ final class Mixer {
             log.countFailure(error)
         case .success(let score):
             log.countScore()
-            let before = meter.content
-            meter.add(score)
-            content = meter.content
-            talkAverage = meter.average
+            let before = content
+            contentJudge.add(score)
+            content = contentJudge.content
+            talkAverage = contentJudge.average
             if content == .music { notifier.withdraw() }
             if before != content { log.add("\(content.rawValue) \(String(format: "%.2f", talkAverage))") }
             let advice = rules.advice(content: content, playing: playing, talkSeconds: talkSeconds, time: now)
@@ -341,7 +342,7 @@ final class Mixer {
 
     private func startJudging() {
         classifier?.reset()
-        meter = TalkMeter()
+        contentJudge = ContentJudge()
         rules = SwitchRules()
         content = .unknown
         talkAverage = 0

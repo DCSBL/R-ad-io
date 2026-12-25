@@ -48,6 +48,9 @@ public struct Station: Codable, Hashable, Identifiable, Sendable {
         ["stream.qmusic.nl", "stream.joe.nl"].contains(url.host())
     }
 
+    /// NPO sends its own name with the programme when no song plays.
+    var namesProgramme: Bool { url.host() == "icecast.omroep.nl" }
+
     /// What is wrong with a typed or pasted station.
     public enum Problem: Error {
         case noName, nameTooLong, noAddress, notSecure, playlistFile
