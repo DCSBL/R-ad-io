@@ -103,7 +103,7 @@ final class SpotifyAccount {
 private enum Keychain {
     private static let item: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
-        kSecAttrService as String: "nl.dcsbl.radiomixup.spotify",
+        kSecAttrService as String: "nl.dcsbl.rdio.spotify",
         kSecAttrAccount as String: "refresh-token",
     ]
 

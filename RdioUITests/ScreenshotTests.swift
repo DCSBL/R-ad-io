@@ -22,7 +22,7 @@ final class ScreenshotTests: XCTestCase {
     }
 
     private func walk(_ look: String) {
-        let app = RadioApp.launched()
+        let app = TestApp.launched()
         keep("1-start-\(look)")
 
         app.buttons["Voeg zender toe"].tap()

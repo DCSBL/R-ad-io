@@ -20,10 +20,10 @@ final class SpotifyTests: XCTestCase {
 
     func testTakesTheCodeOnlyFromItsOwnLogin() throws {
         let login = SpotifyLogin(clientID: id, verifier: "v", state: "mine")
-        let good = URL(string: "radio-mixup-login://callback?code=abc&state=mine")!
+        let good = URL(string: "rdio-login://callback?code=abc&state=mine")!
         XCTAssertEqual(try login.code(from: good), "abc")
         for bad in ["code=abc&state=other", "code=abc", "error=access_denied&state=mine"] {
-            XCTAssertThrowsError(try login.code(from: URL(string: "radio-mixup-login://callback?\(bad)")!))
+            XCTAssertThrowsError(try login.code(from: URL(string: "rdio-login://callback?\(bad)")!))
         }
     }
 

@@ -2,7 +2,7 @@ import XCTest
 
 /// The app as the tests drive it: in Dutch, and with the choices of an earlier test set back.
 @MainActor
-enum RadioApp {
+enum TestApp {
     static func launched(keepChoices: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(nl)", "-AppleLocale", "nl_NL"]

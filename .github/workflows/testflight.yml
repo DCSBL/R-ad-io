@@ -28,15 +28,15 @@ jobs:
           printf '%s' "$KEY" > "$RUNNER_TEMP/key.p8"
       - name: Archive the app
         run: >
-          xcodebuild archive -project RadioMixup.xcodeproj -scheme RadioMixup
-          -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/RadioMixup.xcarchive"
+          xcodebuild archive -project Rdio.xcodeproj -scheme Rdio
+          -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Rdio.xcarchive"
           -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8"
           -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
           DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" -quiet
       - name: Upload the build
         run: |
           plutil -insert teamID -string "$TEAM_ID" Config/ExportOptions.plist
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/RadioMixup.xcarchive" \
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Rdio.xcarchive" \
             -exportOptionsPlist Config/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" \
             -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"

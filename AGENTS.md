@@ -1,7 +1,7 @@
 # AGENTS.md
 
 General rules for how DCSBL works are in [DCSBL/ai](https://github.com/DCSBL/ai). Read `values.md`,
-`working-with-ai.md` and the folder for your task there first. This file holds only what is about Radio-mixup.
+`working-with-ai.md` and the folder for your task there first. This file holds only what is about Rdio.
 
 ## Hard rules
 
@@ -18,8 +18,8 @@ General rules for how DCSBL works are in [DCSBL/ai](https://github.com/DCSBL/ai)
 ## Where things live
 
 - `Packages/RadioCore`: rules without UI or I/O, with tests. Thresholds are in `Limits.swift`.
-- `RadioMixup/Mixer.swift`: the only writer of what is playing.
-- `RadioMixup/Radio`, `Music`, `Screens`: sound and detection, Apple Music and notifications, screens.
+- `Rdio/Mixer.swift`: the only writer of what is playing.
+- `Rdio/Radio`, `Music`, `Screens`: sound and detection, Apple Music and notifications, screens.
 
 ## Commits
 

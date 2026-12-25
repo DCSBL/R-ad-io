@@ -5,15 +5,15 @@ You need a paid Apple Developer account. Internal testers are people in your own
 ## Once
 
 1. **App ID.** On [developer.apple.com/account/resources/identifiers](https://developer.apple.com/account/resources/identifiers/list)
-   add an App ID with bundle ID `nl.dcsbl.radiomixup`. On the App Services tab, switch on **MusicKit**. Without it
+   add an App ID with bundle ID `nl.dcsbl.rdio`. On the App Services tab, switch on **MusicKit**. Without it
    there is no Apple Music.
 2. **App.** In [App Store Connect](https://appstoreconnect.apple.com/apps) add an iOS app with that bundle ID, name
-   `Radio-mixup`, language Dutch, SKU `radiomixup`.
+   `Rdio`, language Dutch, SKU `rdio`.
 3. **Testers.** In that app, under TestFlight, make an internal group and add yourself.
 
 ## A build from Xcode
 
-1. Open `RadioMixup.xcodeproj`, select the target, choose your team under Signing & Capabilities.
+1. Open `Rdio.xcodeproj`, select the target, choose your team under Signing & Capabilities.
 2. Choose Any iOS Device, then Product > Archive, then Distribute App > TestFlight Internal Only.
 
 ## A build from GitHub
