@@ -7,7 +7,7 @@ to AirPlay speakers too. Native Swift, iOS 26 and up.
 - [docs/architecture.md](docs/architecture.md): how it works, network connections, standard parts, known limits
 - [AGENTS.md](AGENTS.md): rules for working in this repo
 
-Open `Rdio.xcodeproj` in Xcode 26 or later. Run the rules without a phone:
+Open `R(ad)io.xcodeproj` in Xcode 26 or later. Run the rules without a phone:
 
     swift test --package-path Packages/RadioCore
 

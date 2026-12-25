@@ -15,10 +15,11 @@ General rules for how DCSBL works are in [DCSBL/ai](https://github.com/DCSBL/ai)
 
 ## Where things live
 
-- The app is called R(ad)io. In code, folders and the bundle ID it is `Rdio`, as those cannot hold brackets.
+- The app is called R(ad)io. Where brackets are not allowed it is `R-ad-io`, such as the file
+  of the app itself: the App Store refuses brackets there. The bundle ID stays `nl.dcsbl.rdio`.
 - `Packages/RadioCore`: rules without UI or I/O, with tests. Thresholds are in `Limits.swift`.
-- `Rdio/Mixer.swift`: the only writer of what is playing.
-- `Rdio/Radio`, `Screens`: sound and detection, screens.
+- `R(ad)io/Mixer.swift`: the only writer of what is playing.
+- `R(ad)io/Radio`, `Screens`: sound and detection, screens.
 
 ## Commits
 

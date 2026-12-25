@@ -51,7 +51,7 @@ jobs:
       - name: Build the app and walk through it
         run: |
           set -o pipefail
-          xcodebuild test -project Rdio.xcodeproj -scheme Rdio \
+          xcodebuild test -project 'R(ad)io.xcodeproj' -scheme 'R(ad)io' \
             -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO \
             -resultBundlePath "$RUNNER_TEMP/result.xcresult" > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
               grep -E 'error:|Test Case.*(passed|failed)' "$RUNNER_TEMP/xcodebuild.log" | sort -u

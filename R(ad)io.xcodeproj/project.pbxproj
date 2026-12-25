@@ -17,24 +17,24 @@
 			containerPortal = A1000000000000000000000E /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = A1000000000000000000000A;
-			remoteInfo = Rdio;
+			remoteInfo = "R(ad)io";
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		A10000000000000000000005 /* Rdio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Rdio.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A20000000000000000000001 /* RdioUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RdioUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000005 /* R-ad-io.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "R-ad-io.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000001 /* R-ad-ioUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "R-ad-ioUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A10000000000000000000006 /* Rdio */ = {
+		A10000000000000000000006 /* R(ad)io */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Rdio;
+			path = "R(ad)io";
 			sourceTree = "<group>";
 		};
-		A20000000000000000000002 /* RdioUITests */ = {
+		A20000000000000000000002 /* R(ad)ioUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = RdioUITests;
+			path = "R(ad)ioUITests";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -62,8 +62,8 @@
 		A10000000000000000000008 = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000006 /* Rdio */,
-				A20000000000000000000002 /* RdioUITests */,
+				A10000000000000000000006 /* R(ad)io */,
+				A20000000000000000000002 /* R(ad)ioUITests */,
 				A10000000000000000000009 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -71,8 +71,8 @@
 		A10000000000000000000009 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000005 /* Rdio.app */,
-				A20000000000000000000001 /* RdioUITests.xctest */,
+				A10000000000000000000005 /* R-ad-io.app */,
+				A20000000000000000000001 /* R-ad-ioUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -80,7 +80,7 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A1000000000000000000000A /* Rdio */ = {
+		A1000000000000000000000A /* R(ad)io */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A1000000000000000000000B;
 			buildPhases = (
@@ -93,18 +93,18 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000006 /* Rdio */,
+				A10000000000000000000006 /* R(ad)io */,
 			);
-			name = Rdio;
+			name = "R(ad)io";
 			packageProductDependencies = (
 				A10000000000000000000002 /* AudioStreaming */,
 				A10000000000000000000004 /* RadioCore */,
 			);
-			productName = Rdio;
-			productReference = A10000000000000000000005 /* Rdio.app */;
+			productName = "R(ad)io";
+			productReference = A10000000000000000000005 /* R-ad-io.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A20000000000000000000006 /* RdioUITests */ = {
+		A20000000000000000000006 /* R(ad)ioUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A20000000000000000000007;
 			buildPhases = (
@@ -118,11 +118,11 @@
 				A20000000000000000000008 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A20000000000000000000002 /* RdioUITests */,
+				A20000000000000000000002 /* R(ad)ioUITests */,
 			);
-			name = RdioUITests;
-			productName = RdioUITests;
-			productReference = A20000000000000000000001 /* RdioUITests.xctest */;
+			name = "R(ad)ioUITests";
+			productName = "R(ad)ioUITests";
+			productReference = A20000000000000000000001 /* R-ad-ioUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -153,8 +153,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A1000000000000000000000A /* Rdio */,
-				A20000000000000000000006 /* RdioUITests */,
+				A1000000000000000000000A /* R(ad)io */,
+				A20000000000000000000006 /* R(ad)ioUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -196,7 +196,7 @@
 /* Begin PBXTargetDependency section */
 		A20000000000000000000008 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = A1000000000000000000000A /* Rdio */;
+			target = A1000000000000000000000A /* R(ad)io */;
 			targetProxy = A20000000000000000000009 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -254,7 +254,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = nl.dcsbl.rdio;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "R-ad-io";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -279,7 +279,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = nl.dcsbl.rdio;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "R-ad-io";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -293,9 +293,9 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = nl.dcsbl.rdio.uitests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "R-ad-ioUITests";
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = Rdio;
+				TEST_TARGET_NAME = "R(ad)io";
 			};
 			name = Debug;
 		};
@@ -305,9 +305,9 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = nl.dcsbl.rdio.uitests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "R-ad-ioUITests";
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = Rdio;
+				TEST_TARGET_NAME = "R(ad)io";
 			};
 			name = Release;
 		};

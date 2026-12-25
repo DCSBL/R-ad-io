@@ -12,7 +12,7 @@ You need a paid Apple Developer account. Internal testers are people in your own
 
 ## A build from Xcode
 
-1. Open `Rdio.xcodeproj`, select the target, choose your team under Signing & Capabilities.
+1. Open `R(ad)io.xcodeproj`, select the target, choose your team under Signing & Capabilities.
 2. Choose Any iOS Device, then Product > Archive, then Distribute App > TestFlight Internal Only.
 
 ## A build from GitHub

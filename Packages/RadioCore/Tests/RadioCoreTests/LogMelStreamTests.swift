@@ -56,7 +56,7 @@ final class LogMelStreamTests: XCTestCase {
 
     func testConvertedModelGivesTheOriginalScores() async throws {
         let package = URL(filePath: #filePath).deletingLastPathComponent()
-            .appending(path: "../../../../Rdio/Resources/SpeechMusic.mlpackage").standardizedFileURL
+            .appending(path: "../../../../R(ad)io/Resources/SpeechMusic.mlpackage").standardizedFileURL
         let configuration = MLModelConfiguration()
         configuration.computeUnits = .cpuOnly
         let compiled = try await MLModel.compileModel(at: package)

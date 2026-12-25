@@ -37,7 +37,7 @@ def main():
         position = 0
         while time.time() < end:
             try:
-                request = urllib.request.Request(url, headers={"Icy-MetaData": "1", "User-Agent": "Rdio measurement"})
+                request = urllib.request.Request(url, headers={"Icy-MetaData": "1", "User-Agent": "R-ad-io measurement"})
                 with urllib.request.urlopen(request, timeout=20) as stream:
                     interval, rate = int(stream.headers["icy-metaint"]), int(stream.headers["icy-br"].split(",")[0])
                     while time.time() < end:
