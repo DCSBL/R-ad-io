@@ -1,0 +1,76 @@
+name: Measure kinds of talk
+
+on:
+  push:
+    branches: [claude/measure-kinds-w5t8]
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    name: Try three minutes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install what the networks need
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python3 -m venv env
+          env/bin/pip install -q tensorflow-cpu h5py coremltools faster-whisper
+          env/bin/pip download -q --no-deps inaSpeechSegmenter==0.6.8
+          unzip -q inaSpeechSegmenter-0.6.8-py3-none-any.whl 'inaSpeechSegmenter/keras_speech_music_cnn.hdf5'
+      - name: Listen
+        env:
+          STATION: https://icecast.omroep.nl/radio1-bb-mp3
+          MINUTES: 3
+        run: >
+          env/bin/python tools/measure_kinds.py inaSpeechSegmenter/keras_speech_music_cnn.hdf5
+          "$STATION" "$MINUTES"
+
+  measure:
+    name: Listen
+    needs: try
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        station:
+          - https://icecast.omroep.nl/radio2-bb-mp3
+          - https://icecast.omroep.nl/3fm-bb-mp3
+          - https://icecast.omroep.nl/radio5-bb-mp3
+          - https://icecast.omroep.nl/radio4-bb-mp3
+          - https://icecast.omroep.nl/funx-bb-mp3
+          - https://stream.100p.nl/100pctnl.mp3
+          - https://stream.joe.nl/joe/mp3
+          - https://playerservices.streamtheworld.com/api/livestream-redirect/KINK.mp3
+          - https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3
+          - https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3
+          - https://stream.radioveronica.nl/veronica.mp3
+          - https://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIO.mp3
+          - https://stream.slam.nl/slam_mp3
+          - https://stream.sublime.nl/sublime.mp3
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install what the networks need
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python3 -m venv env
+          env/bin/pip install -q tensorflow-cpu h5py coremltools faster-whisper
+          env/bin/pip download -q --no-deps inaSpeechSegmenter==0.6.8
+          unzip -q inaSpeechSegmenter-0.6.8-py3-none-any.whl 'inaSpeechSegmenter/keras_speech_music_cnn.hdf5'
+      - name: Listen
+        env:
+          STATION: ${{ matrix.station }}
+          MINUTES: 130
+        run: >
+          env/bin/python tools/measure_kinds.py inaSpeechSegmenter/keras_speech_music_cnn.hdf5
+          "$STATION" "$MINUTES"
