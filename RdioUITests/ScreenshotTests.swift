@@ -30,7 +30,8 @@ final class ScreenshotTests: XCTestCase {
         keep("2-add-station-\(look)")
         app.closeSheet("Voeg zender toe")
 
-        app.turnOnSpotify()
+        app.buttons["Detectie"].tap()
+        XCTAssertTrue(app.navigationBars["Detectie"].waitForExistence(timeout: 5))
         keep("3-detection-\(look)")
         app.closeSheet("Detectie")
 
@@ -44,14 +45,6 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["Zet geluid terug"].waitForExistence(timeout: 5))
         keep("5-lowered-\(look)")
         app.buttons["Stop"].tap()
-
-        let withPlaylist = TestApp.launched(talkAction: "playlist", spotify: true)
-        keep("6-playlist-\(look)")
-        withPlaylist.openPlaylists()
-        XCTAssertTrue(withPlaylist.buttons["Spotify"].waitForExistence(timeout: 5))
-        withPlaylist.buttons["Spotify"].tap()
-        XCTAssertTrue(withPlaylist.buttons["Kopieer"].waitForExistence(timeout: 5))
-        keep("7-spotify-\(look)")
     }
 
     private func keep(_ name: String) {

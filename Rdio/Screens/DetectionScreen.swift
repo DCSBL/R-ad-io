@@ -6,7 +6,6 @@ struct DetectionScreen: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        @Bindable var mixer = mixer
         NavigationStack {
             List {
                 Section {
@@ -14,16 +13,6 @@ struct DetectionScreen: View {
                         Text(Double(mixer.talkAverage), format: .percent.precision(.fractionLength(0))).monospacedDigit()
                     }
                     LabeledContent("detection.track") { Text(verbatim: mixer.track.map { "\($0.artist) - \($0.title)" } ?? "-") }
-                }
-                Section {
-                    Toggle("detection.byItself", isOn: $mixer.switchesByItself)
-                } footer: {
-                    Text("detection.byItself.help")
-                }
-                Section {
-                    Toggle("detection.spotify", isOn: $mixer.usesSpotify)
-                } footer: {
-                    Text("detection.spotify.help")
                 }
                 Section("detection.log") {
                     if mixer.log.lines.isEmpty { Text("detection.log.empty").foregroundStyle(.secondary) }

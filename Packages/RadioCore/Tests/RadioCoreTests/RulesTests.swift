@@ -21,51 +21,66 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(meter.content, .music)
     }
 
-    func testLeavesTheRadioOncePerStretchOfTalk() {
-        var rules = SwitchRules()
-        func advice(_ content: Content, _ time: Double) -> SwitchRules.Advice? {
-            rules.advice(content: content, playing: .radio, talkSeconds: 20, time: time)
-        }
-        XCTAssertNil(advice(.talk, 0))
-        XCTAssertNil(advice(.talk, 19))
-        XCTAssertEqual(advice(.talk, 20), .leaveRadio)
-        XCTAssertNil(advice(.talk, 60))
-        XCTAssertNil(advice(.music, 70))
-        XCTAssertNil(advice(.talk, 80))
-        XCTAssertEqual(advice(.talk, 100), .leaveRadio)
+    /// Feeds the rules one moment. Half past the hour unless told otherwise.
+    private func advice(
+        _ rules: inout SwitchRules, _ content: Content, _ loudness: Loudness, _ time: Double,
+        for kinds: Set<TalkKind> = [.adsAndNews, .presenter], minute: Double = 30
+    ) -> Loudness? {
+        rules.advice(
+            content: content, now: loudness, quietFor: kinds, talkSeconds: 20, time: time, minuteOfHour: minute
+        )
     }
 
-    func testReturnsWhenMusicLastsAndSoonerWhenOnlyTurnedDown() {
-        for (source, seconds) in [(Source.playlist, Limits.musicBeforeReturn), (.quiet, Limits.musicBeforeLouder)] {
-            var rules = SwitchRules()
-            func advice(_ content: Content, _ time: Double) -> SwitchRules.Advice? {
-                rules.advice(content: content, playing: source, talkSeconds: 20, time: time)
-            }
-            XCTAssertNil(advice(.talk, 0))
-            XCTAssertNil(advice(.music, 10))
-            XCTAssertNil(advice(.talk, 10 + seconds - 1))
-            XCTAssertNil(advice(.music, 50))
-            XCTAssertNil(advice(.music, 50 + seconds - 1))
-            XCTAssertEqual(advice(.music, 50 + seconds), .returnToRadio)
-        }
+    func testGoesQuietDuringTalkAndComesBackWithMusic() {
+        var rules = SwitchRules()
+        XCTAssertNil(advice(&rules, .talk, .full, 0))
+        XCTAssertNil(advice(&rules, .talk, .full, 19))
+        XCTAssertEqual(advice(&rules, .talk, .full, 20), .quiet)
+        XCTAssertNil(advice(&rules, .talk, .quiet, 60))
+        XCTAssertNil(advice(&rules, .music, .quiet, 70))
+        XCTAssertNil(advice(&rules, .music, .quiet, 72))
+        XCTAssertEqual(advice(&rules, .music, .quiet, 73), .full)
+        XCTAssertNil(advice(&rules, .music, .full, 80))
     }
 
     func testKeepsWhatAPersonChoseUntilTheRadioChanges() {
         var rules = SwitchRules()
-        func advice(_ content: Content, _ source: Source, _ time: Double) -> SwitchRules.Advice? {
-            rules.advice(content: content, playing: source, talkSeconds: 20, time: time)
+        XCTAssertNil(advice(&rules, .talk, .quiet, 0))
+        rules.personChose()
+        XCTAssertNil(advice(&rules, .talk, .full, 100))
+        XCTAssertNil(advice(&rules, .music, .full, 110))
+        rules.personChose()
+        XCTAssertNil(advice(&rules, .music, .quiet, 200))
+        XCTAssertNil(advice(&rules, .talk, .quiet, 210))
+        XCTAssertNil(advice(&rules, .music, .quiet, 220))
+        XCTAssertEqual(advice(&rules, .music, .quiet, 223), .full)
+    }
+
+    func testOnlyAdsAndNewsLeavesPresentersAlone() {
+        var rules = SwitchRules()
+        XCTAssertNil(advice(&rules, .talk, .full, 0, for: [.adsAndNews]))
+        XCTAssertNil(advice(&rules, .talk, .full, 89, for: [.adsAndNews]))
+        XCTAssertEqual(advice(&rules, .talk, .full, 90, for: [.adsAndNews]), .quiet)
+
+        for minute in [54.0, 59.9, 0, 6.9] {
+            var rules = SwitchRules()
+            XCTAssertNil(advice(&rules, .talk, .full, 0, for: [.adsAndNews], minute: minute))
+            XCTAssertEqual(advice(&rules, .talk, .full, 20, for: [.adsAndNews], minute: minute), .quiet)
         }
-        // Sound back on during talk: not turned down again for the same talk.
-        XCTAssertNil(advice(.talk, .quiet, 0))
-        rules.sourceChanged()
-        XCTAssertNil(advice(.talk, .radio, 100))
-        // The playlist during music: stays, and only returns after the next talk.
-        XCTAssertNil(advice(.music, .radio, 110))
-        rules.sourceChanged()
-        XCTAssertNil(advice(.music, .playlist, 200))
-        XCTAssertNil(advice(.talk, .playlist, 210))
-        XCTAssertNil(advice(.music, .playlist, 220))
-        XCTAssertEqual(advice(.music, .playlist, 240), .returnToRadio)
+    }
+
+    func testOnlyPresentersComesBackForAdsAndNews() {
+        var rules = SwitchRules()
+        XCTAssertNil(advice(&rules, .talk, .full, 0, for: [.presenter]))
+        XCTAssertEqual(advice(&rules, .talk, .full, 20, for: [.presenter]), .quiet)
+        XCTAssertEqual(advice(&rules, .talk, .quiet, 90, for: [.presenter]), .full)
+        XCTAssertNil(advice(&rules, .talk, .full, 200, for: [.presenter]))
+    }
+
+    func testNothingChosenDoesNothing() {
+        var rules = SwitchRules()
+        XCTAssertNil(advice(&rules, .talk, .full, 0, for: []))
+        XCTAssertNil(advice(&rules, .talk, .full, 500, for: []))
     }
 
     func testReadsTheSongAsEveryStationSendsIt() throws {

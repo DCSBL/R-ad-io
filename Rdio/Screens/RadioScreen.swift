@@ -1,13 +1,13 @@
 import RadioCore
 import SwiftUI
 
-/// The whole app: stations, the playlist for talk, and a bar with what is playing.
+/// The whole app: what to do without music, the stations, and a bar with what is playing.
 struct RadioScreen: View {
     @Environment(Mixer.self) private var mixer
     @State private var sheet: Sheet?
 
     private enum Sheet: String, Identifiable {
-        case station, playlist, detection
+        case station, detection
         var id: Self { self }
     }
 
@@ -16,19 +16,19 @@ struct RadioScreen: View {
         NavigationStack {
             List {
                 Section {
+                    Toggle("talk.ads", isOn: $mixer.quietForAdsAndNews)
+                    Toggle("talk.presenter", isOn: $mixer.quietForPresenter)
                     Picker("talk.action", selection: $mixer.talkAction) {
                         Text("talk.action.lower").tag(TalkAction.lower)
                         Text("talk.action.mute").tag(TalkAction.mute)
-                        Text("talk.action.playlist").tag(TalkAction.playlist)
                     }
-                    if mixer.talkAction == .playlist { playlistRow }
                     Picker("talk.after", selection: $mixer.talkSeconds) {
                         ForEach(Limits.talkChoices, id: \.self) { Text("talk.seconds \($0)").tag($0) }
                     }
                 } header: {
                     Text("talk.section")
                 } footer: {
-                    Text(mixer.talkAction == .playlist ? "talk.footer.playlist" : "talk.footer.quiet")
+                    Text("talk.footer")
                 }
                 Section("stations.title") {
                     ForEach(mixer.stations) { station in
@@ -48,28 +48,14 @@ struct RadioScreen: View {
                 Button("detection.title", systemImage: "waveform") { sheet = .detection }
                 Button("station.add", systemImage: "plus") { sheet = .station }
             }
-            .safeAreaBar(edge: .bottom) { PlayerBar { sheet = .playlist } }
+            .safeAreaBar(edge: .bottom) { PlayerBar() }
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .station: AddStationScreen()
-            case .playlist: PlaylistScreen()
             case .detection: DetectionScreen()
             }
         }
-    }
-
-    private var playlistRow: some View {
-        Button { sheet = .playlist } label: {
-            LabeledContent("playlist.label") {
-                if let playlist = mixer.playlist {
-                    Text(verbatim: playlist.name)
-                } else {
-                    Text("playlist.choose")
-                }
-            }
-        }
-        .tint(.primary)
     }
 }
 
