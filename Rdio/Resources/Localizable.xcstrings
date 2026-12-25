@@ -12,28 +12,6 @@
         }
       }
     },
-    "detection.byItself": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wissel zonder te vragen"
-          }
-        }
-      }
-    },
-    "detection.byItself.help": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Een proef. Je afspeellijst start dan vanzelf, zonder melding."
-          }
-        }
-      }
-    },
     "detection.log": {
       "extractionState": "manual",
       "localizations": {
@@ -52,28 +30,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nog niks. Zet de radio aan."
-          }
-        }
-      }
-    },
-    "detection.spotify": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotify"
-          }
-        }
-      }
-    },
-    "detection.spotify.help": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Een proef voor jezelf, op eigen risico. Spotify staat niet toe dat een app hun muziek mengt met een andere stream."
           }
         }
       }
@@ -111,138 +67,6 @@
         }
       }
     },
-    "playlist.choose": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kies een afspeellijst"
-          }
-        }
-      }
-    },
-    "playlist.denied": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We mogen nog niet bij Apple Music. Zet het aan in Instellingen, dan staan je afspeellijsten hier."
-          }
-        }
-      }
-    },
-    "playlist.empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je hebt nog geen afspeellijsten. Maak er een in de app Muziek, dan zie je hem hier."
-          }
-        }
-      }
-    },
-    "playlist.empty.spotify": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je hebt nog geen afspeellijsten. Maak er een in Spotify, dan zie je hem hier."
-          }
-        }
-      }
-    },
-    "playlist.failed": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je afspeellijsten laden lukt nu niet. Kijk of je een Apple Music-abonnement hebt en of je verbinding hebt."
-          }
-        }
-      }
-    },
-    "playlist.failed.spotify": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je afspeellijsten laden lukt nu niet. Kijk of je Premium hebt en of je account bij User Management in je Spotify-app staat."
-          }
-        }
-      }
-    },
-    "playlist.label": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afspeellijst"
-          }
-        }
-      }
-    },
-    "playlist.play %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speel %@"
-          }
-        }
-      }
-    },
-    "playlist.retry": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probeer opnieuw"
-          }
-        }
-      }
-    },
-    "playlist.service": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muziekdienst"
-          }
-        }
-      }
-    },
-    "playlist.settings": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Instellingen"
-          }
-        }
-      }
-    },
-    "playlist.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afspeellijsten"
-          }
-        }
-      }
-    },
     "problem.audio": {
       "extractionState": "manual",
       "localizations": {
@@ -272,83 +96,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Praat herkennen werkt nu niet. De radio doet het wel."
-          }
-        }
-      }
-    },
-    "problem.music": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Music start niet. Open de app Muziek even en probeer het dan opnieuw."
-          }
-        }
-      }
-    },
-    "problem.playlistGone": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deze afspeellijst staat niet meer in je bibliotheek. Kies een andere."
-          }
-        }
-      }
-    },
-    "problem.spotify": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotify start niet. Probeer het zo nog eens."
-          }
-        }
-      }
-    },
-    "problem.spotifyAsleep": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotify slaapt. Open Rdio en tik op de knop hieronder, dan maken we Spotify wakker."
-          }
-        }
-      }
-    },
-    "problem.spotifyDenied": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotify is niet meer gekoppeld. Koppel het opnieuw bij Afspeellijst."
-          }
-        }
-      }
-    },
-    "problem.spotifyRefuses": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotify weigert. Kijk of je Premium hebt en of je account bij User Management staat."
-          }
-        }
-      }
-    },
-    "radio.back %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terug naar %@"
           }
         }
       }
@@ -404,160 +151,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop"
-          }
-        }
-      }
-    },
-    "spotify.clientID": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Client ID"
-          }
-        }
-      }
-    },
-    "spotify.connect": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koppel Spotify"
-          }
-        }
-      }
-    },
-    "spotify.copied": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gekopieerd"
-          }
-        }
-      }
-    },
-    "spotify.copy": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopieer"
-          }
-        }
-      }
-    },
-    "spotify.dashboard": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open het dashboard"
-          }
-        }
-      }
-    },
-    "spotify.disconnect": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ontkoppel"
-          }
-        }
-      }
-    },
-    "spotify.help": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De Client Secret heb je niet nodig."
-          }
-        }
-      }
-    },
-    "spotify.problem.clientID": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dit is geen Client ID. Die heeft 32 letters en cijfers."
-          }
-        }
-      }
-    },
-    "spotify.problem.connect": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koppelen lukte niet. Kijk of het adres bij Redirect URIs precies klopt en of de Client ID van dezelfde app is."
-          }
-        }
-      }
-    },
-    "spotify.step.api": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "4. Vink Web API aan en bewaar."
-          }
-        }
-      }
-    },
-    "spotify.step.clientID": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5. Kopieer de Client ID uit je nieuwe app en plak hem hier."
-          }
-        }
-      }
-    },
-    "spotify.step.create": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2. Kies Create app. De naam en omschrijving mag je zelf bedenken."
-          }
-        }
-      }
-    },
-    "spotify.step.dashboard": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1. Open het dashboard van Spotify en log in. Je hebt Premium nodig."
-          }
-        }
-      }
-    },
-    "spotify.step.redirect": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3. Plak dit adres bij Redirect URIs en kies Add."
           }
         }
       }
@@ -738,17 +331,6 @@
         }
       }
     },
-    "status.musicOnRadio": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Er is weer muziek op de radio"
-          }
-        }
-      }
-    },
     "status.muted": {
       "extractionState": "manual",
       "localizations": {
@@ -778,17 +360,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Praat of reclame"
-          }
-        }
-      }
-    },
-    "status.talkOnRadio": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Op de radio is nog geen muziek"
           }
         }
       }
@@ -837,13 +408,13 @@
         }
       }
     },
-    "talk.action.playlist": {
+    "talk.ads": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speel afspeellijst"
+            "value": "Bij reclame en nieuws"
           }
         }
       }
@@ -859,46 +430,24 @@
         }
       }
     },
-    "talk.body %@": {
+    "talk.footer": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speel %@ tot er weer muziek is."
+            "value": "De radio wordt vanzelf weer harder als er muziek is. Praat rond het hele uur of langer dan anderhalve minuut telt als reclame en nieuws."
           }
         }
       }
     },
-    "talk.footer.playlist": {
+    "talk.presenter": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je krijgt een melding om je afspeellijst te starten. Is er weer muziek, dan komt de radio terug. De radio loopt intussen door en gebruikt data."
-          }
-        }
-      }
-    },
-    "talk.footer.quiet": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De radio wordt vanzelf weer harder als er muziek is."
-          }
-        }
-      }
-    },
-    "talk.play": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speel afspeellijst"
+            "value": "Bij presentatoren"
           }
         }
       }
@@ -920,18 +469,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bij praat en reclame"
-          }
-        }
-      }
-    },
-    "talk.title %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Praat of reclame op %@"
+            "value": "Als er geen muziek is"
           }
         }
       }

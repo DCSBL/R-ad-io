@@ -5,11 +5,8 @@ General rules for how DCSBL works are in [DCSBL/ai](https://github.com/DCSBL/ai)
 
 ## Hard rules
 
-- **A person starts Apple Music.** App Store guideline 4.5.2. Starting it without a tap exists only as an experiment
-  behind the switch in the Detectie screen, off by default. Remove it before a build goes to external testers.
-- **Spotify only as an experiment for yourself.** Its developer policy (III.5) forbids mixing it with other streams, and
-  a Client ID of your own does not change that. It is behind a switch in the Detectie screen, off by default. Remove
-  it before a build goes to anyone else: `Spotify*.swift`, `usesSpotify` and the `spotify` texts.
+- **No Spotify or Apple Music for now.** DCSBL took both out on 25 December 2026. Starting them by itself runs into the
+  rules of Apple and Spotify; the code is in the history up to pull request 7.
 - **Never record or store radio sound.** It is judged in memory and thrown away.
 - **No station or Apple logos,** and no station name in the name of the app.
 - **All UI text in `Localizable.xcstrings`,** in Dutch. Code holds keys only.
@@ -20,7 +17,7 @@ General rules for how DCSBL works are in [DCSBL/ai](https://github.com/DCSBL/ai)
 
 - `Packages/RadioCore`: rules without UI or I/O, with tests. Thresholds are in `Limits.swift`.
 - `Rdio/Mixer.swift`: the only writer of what is playing.
-- `Rdio/Radio`, `Music`, `Screens`: sound and detection, Apple Music and notifications, screens.
+- `Rdio/Radio`, `Screens`: sound and detection, screens.
 
 ## Commits
 

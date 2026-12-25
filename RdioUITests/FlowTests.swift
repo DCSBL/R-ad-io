@@ -45,7 +45,7 @@ final class FlowTests: XCTestCase {
 
     func testRemembersAfterHowMuchTalk() {
         var app = TestApp.launched(keepChoices: true)
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Na'")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Na,' OR label == 'Na'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["45 seconden"].waitForExistence(timeout: 5))
         app.buttons["45 seconden"].tap()
         XCTAssertTrue(app.descendants(matching: .any).containing(text: "45 seconden").waitForExistence(timeout: 5))
@@ -67,22 +67,19 @@ final class FlowTests: XCTestCase {
         }
     }
 
-    func testSpotifyIsHiddenUntilTheExperimentIsOn() {
-        let app = TestApp.launched(talkAction: "playlist")
-        app.openPlaylists()
-        XCTAssertTrue(app.navigationBars["Afspeellijsten"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Spotify"].exists)
-        app.closeSheet("Afspeellijsten")
+    func testRemembersWhenToGoQuiet() {
+        for name in ["Bij reclame en nieuws", "Bij presentatoren"] {
+            var app = TestApp.launched(keepChoices: true)
+            let value = app.flip(name)
+            app.terminate()
+            app = TestApp.launched(keepChoices: true)
+            XCTAssertEqual(app.switches[name].value as? String, value)
+        }
+    }
 
-        app.turnOnSpotify()
-        app.closeSheet("Detectie")
-        app.openPlaylists()
-        XCTAssertTrue(app.buttons["Spotify"].waitForExistence(timeout: 5))
-        app.buttons["Spotify"].tap()
-        let connect = app.buttons["Koppel Spotify"]
-        for _ in 0..<3 where !connect.isHittable { app.swipeUp() }
-        connect.tap()
-        XCTAssertTrue(app.staticTexts.containing(text: "Dit is geen Client ID").waitForExistence(timeout: 5))
+    func testOffersAirPlay() {
+        let app = TestApp.launched()
+        XCTAssertTrue(app.descendants(matching: .any)["airplay"].firstMatch.exists, app.debugDescription)
     }
 }
 

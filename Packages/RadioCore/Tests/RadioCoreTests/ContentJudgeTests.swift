@@ -15,14 +15,14 @@ final class ContentJudgeTests: XCTestCase {
 
     private let radio2 = Station.builtIn[0]
 
-    /// 70 minutes of the Top 2000 on 25 December 2026, measured with tools/measure_station.py: titles and scores only.
-    /// It holds six real breaks, one of them eleven minutes of ads and news, and short jingles between songs.
-    func testFindsTheSixBreaksInARealHour() throws {
+    /// 70 minutes of the Top 2000 on 25 December 2026 from 06:26:48, measured with tools/measure_station.py: titles and
+    /// scores only. Six breaks: five of a presenter, one of eleven minutes with ads and news.
+    private func quietPeriods(for kinds: Set<TalkKind>) throws -> [(Double, Double)] {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures/radio2-hour", withExtension: "json"))
         let hour = try JSONDecoder().decode(Hour.self, from: Data(contentsOf: url))
-        var (judge, rules, playing) = (ContentJudge(), SwitchRules(), Source.radio)
+        var (judge, rules, loudness) = (ContentJudge(), SwitchRules(), Loudness.full)
         var titles = hour.titles[...]
-        var (quiet, loud): ([Double], [Double]) = ([], [])
+        var periods: [(Double, Double)] = []
         for (index, score) in hour.scores.enumerated() {
             let time = Double(index) * LogMelStream.secondsPerPatch
             while let title = titles.first, title.time <= time {
@@ -30,26 +30,34 @@ final class ContentJudgeTests: XCTestCase {
                 titles.removeFirst()
             }
             judge.add(score)
-            switch rules.advice(content: judge.content, playing: playing, talkSeconds: 10, time: time) {
-            case .leaveRadio:
-                playing = .quiet
-                quiet.append(time)
-            case .returnToRadio:
-                playing = .radio
-                loud.append(time)
-            case nil:
-                break
-            }
+            let advice = rules.advice(
+                content: judge.content, now: loudness, quietFor: kinds, talkSeconds: 10, time: time,
+                minuteOfHour: (26.8 + time / 60).truncatingRemainder(dividingBy: 60)
+            )
+            guard let advice else { continue }
+            loudness = advice
+            if advice == .quiet { periods.append((time, 0)) } else { periods[periods.count - 1].1 = time }
         }
-        let expected: [(Double, Double)] = [
-            (16, 61), (989, 1043), (1754, 2406), (2637, 2690), (3605, 3649), (4088, 4137),
-        ]
-        XCTAssertEqual(quiet.count, expected.count)
-        XCTAssertEqual(loud.count, expected.count)
-        for ((from, to), real) in zip(zip(quiet, loud), expected) {
-            XCTAssertEqual(from, real.0, accuracy: 2)
-            XCTAssertEqual(to, real.1, accuracy: 2)
+        return periods
+    }
+
+    private func check(_ periods: [(Double, Double)], _ expected: [(Double, Double)]) {
+        XCTAssertEqual(periods.count, expected.count)
+        for (period, real) in zip(periods, expected) {
+            XCTAssertEqual(period.0, real.0, accuracy: 2)
+            XCTAssertEqual(period.1, real.1, accuracy: 2)
         }
+    }
+
+    func testFindsTheSixBreaksInARealHour() throws {
+        let presenter: [(Double, Double)] = [(16, 61), (989, 1043), (2637, 2690), (3605, 3649), (4088, 4137)]
+        let adsAndNews: [(Double, Double)] = [(1754, 2406)]
+        check(try quietPeriods(for: [.presenter]), presenter)
+        check(try quietPeriods(for: [.adsAndNews]), adsAndNews)
+        check(
+            try quietPeriods(for: [.presenter, .adsAndNews]),
+            (presenter + adsAndNews).sorted { $0.0 < $1.0 }
+        )
     }
 
     func testNetworkOverrulesATitleThatIsStuck() {

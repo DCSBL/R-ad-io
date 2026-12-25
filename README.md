@@ -1,7 +1,7 @@
 # Rdio
 
-An iPhone app that plays live radio, hears when the music stops for talk or ads, and offers an Apple Music playlist
-until the music is back. Native Swift, iOS 26 and up.
+An iPhone app that plays live radio and turns it down or silent for ads, news and talk, until the music is back. Plays
+to AirPlay speakers too. Native Swift, iOS 26 and up.
 
 - [docs/testflight.md](docs/testflight.md): from this repo to a build on your iPhone
 - [docs/architecture.md](docs/architecture.md): how it works, network connections, standard parts, known limits

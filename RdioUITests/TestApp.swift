@@ -3,14 +3,12 @@ import XCTest
 /// The app as the tests drive it: in Dutch, and with the choices of an earlier test set back.
 @MainActor
 enum TestApp {
-    static func launched(
-        talkAction: String = "lower", spotify: Bool = false, keepChoices: Bool = false
-    ) -> XCUIApplication {
+    static func launched(talkAction: String = "lower", keepChoices: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(nl)", "-AppleLocale", "nl_NL"]
         if !keepChoices {
             app.launchArguments += [
-                "-usesSpotify", spotify ? "YES" : "NO", "-talkSeconds", "20", "-talkAction", talkAction,
+                "-quietForAdsAndNews", "YES", "-quietForPresenter", "YES", "-talkSeconds", "20", "-talkAction", talkAction,
             ]
         }
         app.launch()
@@ -29,25 +27,18 @@ extension XCUIApplication {
         XCTAssertTrue(bar.waitForNonExistence(timeout: 5), debugDescription)
     }
 
-    /// Opens the playlists. iOS asks for Apple Music the first time.
-    func openPlaylists() {
-        buttons.matching(NSPredicate(format: "label BEGINSWITH 'Afspeellijst'")).firstMatch.tap()
-        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
-        if allow.waitForExistence(timeout: 5) { allow.tap() }
-    }
-
-    /// Opens the Detectie screen and turns on the Spotify experiment.
-    func turnOnSpotify() {
-        buttons["Detectie"].tap()
-        let spotify = switches["Spotify"]
-        XCTAssertTrue(navigationBars["Detectie"].waitForExistence(timeout: 5), debugDescription)
-        XCTAssertTrue(spotify.waitForExistence(timeout: 5), debugDescription)
-        XCTAssertEqual(spotify.value as? String, "0")
-        spotify.waitUntilStill()
+    /// Flips a switch and waits until it shows its new value, which it returns.
+    @discardableResult
+    func flip(_ name: String) -> String {
+        let row = switches[name]
+        XCTAssertTrue(row.waitForExistence(timeout: 5), debugDescription)
+        let value = row.value as? String == "1" ? "0" : "1"
+        row.waitUntilStill()
         // The row is one switch for the test, but only its right end reacts.
-        spotify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-        let isOn = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: spotify)
-        XCTAssertEqual(XCTWaiter.wait(for: [isOn], timeout: 5), .completed, debugDescription)
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        let changed = expectation(for: NSPredicate(format: "value == %@", value), evaluatedWith: row)
+        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 5), .completed, debugDescription)
+        return value
     }
 
     private func expectation(for predicate: NSPredicate, evaluatedWith object: Any) -> XCTestExpectation {

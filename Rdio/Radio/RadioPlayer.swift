@@ -12,6 +12,8 @@ final class RadioPlayer {
         case lost(String)
         case interrupted
         case interruptionEnded(shouldResume: Bool)
+        /// Another speaker, such as AirPlay. The stream starts again by itself.
+        case outputChanged
         case outputGone
         case playPressed
         case stopPressed
@@ -28,7 +30,7 @@ final class RadioPlayer {
         }
     }
 
-    /// About 66 dB down: inaudible under music, while the detection still gets sound. At 0 it would get silence.
+    /// About 66 dB down: inaudible, while the detection still gets sound. At 0 it would get silence.
     private static let inaudible: Float = 0.0005
 
     /// Loud enough to know what it is about, soft enough to talk over.
@@ -39,10 +41,14 @@ final class RadioPlayer {
     private var station: Station?
     private var retry: Task<Void, Never>?
     private var fade: Task<Void, Never>?
+    private var restart: Task<Void, Never>?
     private var track: Track?
 
     init() {
         player.delegate = self
+        // Long-form audio has its own AirPlay speaker, apart from the sounds of other apps. Set before the first play,
+        // so the AirPlay button already chooses for the radio.
+        try? session.setCategory(.playback, mode: .default, policy: .longFormAudio)
         observeSession()
         addRemoteCommands()
     }
@@ -50,7 +56,10 @@ final class RadioPlayer {
     func play(_ station: Station) throws {
         self.station = station
         track = nil
-        try setAudible(true)
+        try session.setActive(true)
+        fade?.cancel()
+        player.volume = 1
+        updateNowPlaying()
         connect()
     }
 
@@ -59,32 +68,13 @@ final class RadioPlayer {
         retry?.cancel()
         retry = nil
         fade?.cancel()
+        restart?.cancel()
         player.stop()
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         try? session.setActive(false, options: .notifyOthersOnDeactivation)
     }
 
-    /// Makes the radio audible, or keeps it running unheard so the detection knows when the music is back.
-    func setAudible(_ audible: Bool) throws {
-        if audible {
-            do {
-                try session.setCategory(.playback)
-                try session.setActive(true)
-            } catch {
-                // In the background iOS can refuse to take over from another app. Next to it is still allowed.
-                try session.setCategory(.playback, options: .mixWithOthers)
-                try session.setActive(true)
-            }
-        } else {
-            try session.setCategory(.playback, options: .mixWithOthers)
-            try session.setActive(true)
-        }
-        fade?.cancel()
-        player.volume = audible ? 1 : Self.inaudible
-        updateNowPlaying()
-    }
-
-    /// Turns the radio down or silent while it stays the app that is playing.
+    /// Turns the radio down or silent.
     func quieten(_ action: TalkAction) {
         fade(to: action == .lower ? Self.soft : Self.inaudible)
     }
@@ -120,6 +110,19 @@ final class RadioPlayer {
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             self?.connect()
+        }
+    }
+
+    /// iOS stops the engine when the speaker changes, and the library does not start it again.
+    private func outputChanged(_ engine: AVAudioEngine?) {
+        guard station != nil else { return }
+        restart?.cancel()
+        restart = Task { [weak self] in
+            // Changing to AirPlay gives several of these in a row.
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled, let self, self.station != nil, engine?.isRunning != true else { return }
+            self.onEvent(.outputChanged)
+            self.connect()
         }
     }
 
@@ -159,6 +162,10 @@ final class RadioPlayer {
                 .flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }
             guard reason == .oldDeviceUnavailable else { return }
             MainActor.assumeIsolated { self?.onEvent(.outputGone) }
+        }
+        center.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main) { [weak self] note in
+            let engine = note.object as? AVAudioEngine
+            MainActor.assumeIsolated { self?.outputChanged(engine) }
         }
     }
 

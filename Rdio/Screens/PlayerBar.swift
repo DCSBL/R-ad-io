@@ -1,21 +1,21 @@
 import RadioCore
 import SwiftUI
 
-/// What is playing now, with play or stop and the change to the other source.
+/// What is playing now, with AirPlay, play or stop, and a button to turn it down or back up.
 struct PlayerBar: View {
     @Environment(Mixer.self) private var mixer
-    let choosePlaylist: () -> Void
 
     var body: some View {
         GlassEffectContainer(spacing: 12) {
             VStack(spacing: 12) {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: name).font(.headline).lineLimit(1)
+                        Text(verbatim: mixer.station.name).font(.headline).lineLimit(1)
                         Text(status).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
+                    AirPlayButton().frame(width: 44, height: 44).accessibilityIdentifier("airplay")
                     playOrStop
                 }
                 .padding(.leading, 20)
@@ -32,7 +32,7 @@ struct PlayerBar: View {
 
     private var playOrStop: some View {
         Button {
-            if mixer.playing == nil { mixer.playRadio() } else { mixer.stop() }
+            if mixer.playing == nil { mixer.play() } else { mixer.stop() }
         } label: {
             Label(
                 mixer.playing == nil ? "radio.play" : "radio.stop",
@@ -48,15 +48,7 @@ struct PlayerBar: View {
 
     private var change: some View {
         Button {
-            if mixer.playing != .radio {
-                mixer.playRadio()
-            } else if mixer.talkAction != .playlist {
-                mixer.quieten()
-            } else if mixer.playlist == nil {
-                choosePlaylist()
-            } else {
-                Task { await mixer.playPlaylist() }
-            }
+            mixer.change(to: mixer.playing == .quiet ? .full : .quiet)
         } label: {
             Text(changeTitle).lineLimit(1).frame(maxWidth: .infinity)
         }
@@ -65,33 +57,17 @@ struct PlayerBar: View {
     }
 
     private var changeTitle: LocalizedStringKey {
-        switch (mixer.playing, mixer.talkAction) {
-        case (.playlist, _): return "radio.back \(mixer.station.name)"
-        case (.quiet, _): return "radio.louder"
-        case (_, .lower): return "radio.lower"
-        case (_, .mute): return "radio.mute"
-        case (_, .playlist): break
-        }
-        guard let playlist = mixer.playlist else { return "playlist.choose" }
-        return "playlist.play \(playlist.name)"
-    }
-
-    private var name: String {
-        mixer.playing == .playlist ? mixer.playlist?.name ?? "" : mixer.station.name
+        if mixer.playing == .quiet { return "radio.louder" }
+        return mixer.talkAction == .lower ? "radio.lower" : "radio.mute"
     }
 
     private var status: LocalizedStringKey {
         if let problem = mixer.problem { return LocalizedStringKey(problem) }
         guard let playing = mixer.playing else { return "status.stopped" }
         if mixer.isConnecting { return "status.connecting" }
-        switch (playing, mixer.content) {
-        case (.playlist, .music): return "status.musicOnRadio"
-        case (.playlist, _): return "status.talkOnRadio"
-        case (.quiet, _): return mixer.talkAction == .mute ? "status.muted" : "status.lowered"
-        case (.radio, .talk): return "status.talk"
-        case (.radio, let content):
-            if let track = mixer.track { return "status.track \(track.artist) \(track.title)" }
-            return content == .music ? "status.music" : "status.listening"
-        }
+        if playing == .quiet { return mixer.talkAction == .mute ? "status.muted" : "status.lowered" }
+        if mixer.content == .talk { return "status.talk" }
+        if let track = mixer.track { return "status.track \(track.artist) \(track.title)" }
+        return mixer.content == .music ? "status.music" : "status.listening"
     }
 }
