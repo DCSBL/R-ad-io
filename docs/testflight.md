@@ -7,7 +7,7 @@ You need a paid Apple Developer account. Internal testers are people in your own
 1. **App ID.** On [developer.apple.com/account/resources/identifiers](https://developer.apple.com/account/resources/identifiers/list)
    add an App ID with bundle ID `nl.dcsbl.rdio`. It needs no extra services.
 2. **App.** In [App Store Connect](https://appstoreconnect.apple.com/apps) add an iOS app with that bundle ID, name
-   `Rdio`, language Dutch, SKU `rdio`.
+   `R(ad)io`, language Dutch, SKU `rdio`.
 3. **Testers.** In that app, under TestFlight, make an internal group and add yourself.
 
 ## A build from Xcode
