@@ -1,7 +1,7 @@
 # AGENTS.md
 
 General rules for how DCSBL works are in [DCSBL/ai](https://github.com/DCSBL/ai). Read `values.md`,
-`working-with-ai.md` and the folder for your task there first. This file holds only what is about Rdio.
+`working-with-ai.md` and the folder for your task there first. This file holds only what is about R(ad)io.
 
 ## Hard rules
 
@@ -15,6 +15,7 @@ General rules for how DCSBL works are in [DCSBL/ai](https://github.com/DCSBL/ai)
 
 ## Where things live
 
+- The app is called R(ad)io. In code, folders and the bundle ID it is `Rdio`, as those cannot hold brackets.
 - `Packages/RadioCore`: rules without UI or I/O, with tests. Thresholds are in `Limits.swift`.
 - `Rdio/Mixer.swift`: the only writer of what is playing.
 - `Rdio/Radio`, `Screens`: sound and detection, screens.

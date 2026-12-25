@@ -1,4 +1,4 @@
-# Rdio
+# R(ad)io
 
 An iPhone app that plays live radio and turns it down or silent for ads, news and talk, until the music is back. Plays
 to AirPlay speakers too. Native Swift, iOS 26 and up.
