@@ -3,20 +3,20 @@
    <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
       <BuildActionEntries>
          <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">
-            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A1000000000000000000000A" BuildableName="Rdio.app" BlueprintName="Rdio" ReferencedContainer="container:Rdio.xcodeproj"/>
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A1000000000000000000000A" BuildableName="R-ad-io.app" BlueprintName="R(ad)io" ReferencedContainer="container:R(ad)io.xcodeproj"/>
          </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
       <Testables>
          <TestableReference skipped="NO">
-            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A20000000000000000000006" BuildableName="RdioUITests.xctest" BlueprintName="RdioUITests" ReferencedContainer="container:Rdio.xcodeproj"/>
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A20000000000000000000006" BuildableName="R-ad-ioUITests.xctest" BlueprintName="R(ad)ioUITests" ReferencedContainer="container:R(ad)io.xcodeproj"/>
          </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" allowLocationSimulation="YES">
       <BuildableProductRunnable runnableDebuggingMode="0">
-         <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A1000000000000000000000A" BuildableName="Rdio.app" BlueprintName="Rdio" ReferencedContainer="container:Rdio.xcodeproj"/>
+         <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A1000000000000000000000A" BuildableName="R-ad-io.app" BlueprintName="R(ad)io" ReferencedContainer="container:R(ad)io.xcodeproj"/>
       </BuildableProductRunnable>
    </LaunchAction>
    <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"/>

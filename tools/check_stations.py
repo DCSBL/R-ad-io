@@ -16,7 +16,7 @@ SECONDS = 25
 
 
 def listen(url):
-    request = urllib.request.Request(url, headers={"Icy-MetaData": "1", "User-Agent": "Rdio station check"})
+    request = urllib.request.Request(url, headers={"Icy-MetaData": "1", "User-Agent": "R-ad-io station check"})
     with urllib.request.urlopen(request, timeout=15) as stream:
         kind = stream.headers.get("Content-Type", "?")
         rate = stream.headers.get("icy-br", "?")

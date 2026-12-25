@@ -116,7 +116,7 @@ def main():
     converted.short_description = "Speech or music in 0.7 seconds of audio"
     converted.author = "INA (David Doukhan), inaSpeechSegmenter"
     converted.license = "MIT"
-    converted.save("Rdio/Resources/SpeechMusic.mlpackage")
+    converted.save("R(ad)io/Resources/SpeechMusic.mlpackage")
 
     patches = features(test_signal())
     talk = talk_like_patch()
