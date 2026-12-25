@@ -7,22 +7,16 @@ final class ScreenshotTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    override func tearDown() async throws {
-        XCUIDevice.shared.appearance = .light
-    }
-
     func testLight() {
-        XCUIDevice.shared.appearance = .light
         walk("light")
     }
 
     func testDark() {
-        XCUIDevice.shared.appearance = .dark
         walk("dark")
     }
 
     private func walk(_ look: String) {
-        let app = TestApp.launched()
+        let app = TestApp.launched(dark: look == "dark")
         keep("1-start-\(look)")
 
         app.buttons["Voeg zender toe"].tap()
@@ -30,20 +24,26 @@ final class ScreenshotTests: XCTestCase {
         keep("2-add-station-\(look)")
         app.closeSheet("Voeg zender toe")
 
-        app.buttons["Detectie"].tap()
-        XCTAssertTrue(app.navigationBars["Detectie"].waitForExistence(timeout: 5))
-        keep("3-detection-\(look)")
-        app.closeSheet("Detectie")
+        app.openSettings()
+        keep("3-settings-\(look)")
+        app.buttons["Debug"].tap()
+        XCTAssertTrue(app.navigationBars["Debug"].waitForExistence(timeout: 5))
+        keep("4-debug-\(look)")
+        app.navigationBars["Debug"].buttons["Instellingen"].tap()
+        XCTAssertTrue(app.navigationBars["Instellingen"].waitForExistence(timeout: 5))
+        app.closeSheet("Instellingen")
 
-        // The real station, so what the status says in these pictures depends on the network. That is not checked.
-        app.buttons["Speel"].tap()
+        // The real station, so what the plane says in these pictures depends on the network. That is not checked.
+        // This one plays long pieces, so there is nearly always music.
+        app.buttons["NPO Klassiek"].tap()
         XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 5))
-        let connecting = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Verbinden'"))
+        let connecting = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '(verbinden)'"))
         _ = connecting.firstMatch.waitForNonExistence(timeout: 20)
-        keep("4-playing-\(look)")
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "title")], timeout: 5)
+        keep("5-playing-\(look)")
         app.buttons["Zet zachter"].tap()
         XCTAssertTrue(app.buttons["Zet geluid terug"].waitForExistence(timeout: 5))
-        keep("5-lowered-\(look)")
+        keep("6-lowered-\(look)")
         app.buttons["Stop"].tap()
     }
 
