@@ -34,20 +34,24 @@ final class ScreenshotTests: XCTestCase {
         keep("3-detection-\(look)")
         app.closeSheet("Detectie")
 
-        app.openPlaylists()
-        XCTAssertTrue(app.buttons["Spotify"].waitForExistence(timeout: 5))
-        app.buttons["Spotify"].tap()
-        XCTAssertTrue(app.buttons["Kopieer"].waitForExistence(timeout: 5))
-        keep("4-spotify-\(look)")
-        app.closeSheet("Afspeellijsten")
-
-        // The real station, so what the status says in this picture depends on the network. That is not checked.
+        // The real station, so what the status says in these pictures depends on the network. That is not checked.
         app.buttons["Speel"].tap()
         XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 5))
         let connecting = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Verbinden'"))
         _ = connecting.firstMatch.waitForNonExistence(timeout: 20)
-        keep("5-playing-\(look)")
+        keep("4-playing-\(look)")
+        app.buttons["Zet zachter"].tap()
+        XCTAssertTrue(app.buttons["Zet geluid terug"].waitForExistence(timeout: 5))
+        keep("5-lowered-\(look)")
         app.buttons["Stop"].tap()
+
+        let withPlaylist = TestApp.launched(talkAction: "playlist", spotify: true)
+        keep("6-playlist-\(look)")
+        withPlaylist.openPlaylists()
+        XCTAssertTrue(withPlaylist.buttons["Spotify"].waitForExistence(timeout: 5))
+        withPlaylist.buttons["Spotify"].tap()
+        XCTAssertTrue(withPlaylist.buttons["Kopieer"].waitForExistence(timeout: 5))
+        keep("7-spotify-\(look)")
     }
 
     private func keep(_ name: String) {

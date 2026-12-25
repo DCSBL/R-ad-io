@@ -5,9 +5,9 @@
 1. `RadioPlayer` plays the stream and hands every piece of sound to `TalkClassifier`.
 2. `TalkClassifier` makes it 16 kHz mono. `LogMelStream` turns that into patches of 0.7 seconds, and a small network
    gives each patch a chance of talk, on the phone.
-3. `TalkMeter` averages 8 seconds into music or talk. `SwitchRules` waits for "Meld na" and then gives one advice.
-4. `Mixer` follows it: a notification for the playlist, or straight back to the radio when there is music for 12
-   seconds.
+3. `TalkMeter` averages 8 seconds into music or talk. `SwitchRules` waits for "Na" and then gives one advice.
+4. `Mixer` follows it: turn the radio down, turn it silent, or a notification for the playlist. Back to normal after 3
+   seconds of music, or 12 when a playlist plays.
 
 While the playlist plays, the radio goes on at 66 dB down instead of muted. The network looks at the shape of the
 sound and not the volume, so it still knows when the music is back.
@@ -39,14 +39,23 @@ PKCE and without a client secret. The refresh token is in the keychain and lasts
 Spotify app on the phone what to play through the Web API, never a speaker elsewhere.
 
 - Spotify has to be awake. When its app has been closed or quiet for a while, the phone is not in the list of devices
-  and the app asks you to open Spotify. That cannot be done from the lock screen.
+  and the Web API cannot reach it. Nothing keeps it awake: its connection ends about 30 seconds after a pause.
+  So the app opens Spotify at the playlist and presses play as soon as it answers. iOS allows that only from an open
+  app, so the button in the notification opens Rdio first and a locked phone has to be unlocked.
 - Needs Premium. A developer app allows five accounts, added under User Management.
+
+## Song titles
+
+Most stations send artist and title in the stream. `Track` reads them. Qmusic and Joe send the title first, NPO sends
+the programme between songs. `tools/check_stations.py` shows what every station sends.
+
+The titles are not used for the detection yet. The log keeps them next to it, to see whether they are on time.
 
 ## Network connections
 
 | To | When | What for |
 |---|---|---|
-| The chosen station, such as `icecast.omroep.nl` or `stream.100p.nl` | while radio or playlist plays | the stream |
+| The chosen station, see `Station.swift` | while radio or playlist plays | the stream |
 | Apple Music, through MusicKit | choosing and playing a playlist | your library and the music |
 | `accounts.spotify.com`, `api.spotify.com` | only with the Spotify experiment on | sign-in, your playlists, play and pause |
 
@@ -64,5 +73,7 @@ Nothing else. No analytics, no server of our own. 192 kbps is about 84 MB an hou
 
 - A connection that drops while the phone is locked may not come back: without sound iOS can pause the app before the
   retry after 3 seconds.
-- The two station addresses come from public lists, not from the stations.
+- The station addresses come from public lists, not from the stations.
+- Qmusic is not in the list: its stream answered GitHub once and then no more. Add it by hand with
+  `https://stream.qmusic.nl/qmusic/mp3`; the app knows that it sends the title first.
 - The app needs permission from the stations before it goes to anyone outside the team.

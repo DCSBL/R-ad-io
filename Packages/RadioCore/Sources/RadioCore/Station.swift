@@ -11,11 +11,42 @@ public struct Station: Codable, Hashable, Identifiable, Sendable {
         self.url = url
     }
 
-    /// The stations that are there from the start.
+    /// The stations that are there from the start: music stations, because one that only talks has nothing to skip.
+    /// Checked by tools/check_stations.py.
     public static let builtIn = [
         Station(name: "NPO Radio 2", url: URL(string: "https://icecast.omroep.nl/radio2-bb-mp3")!),
+        Station(name: "NPO 3FM", url: URL(string: "https://icecast.omroep.nl/3fm-bb-mp3")!),
+        Station(name: "NPO Radio 5", url: URL(string: "https://icecast.omroep.nl/radio5-bb-mp3")!),
+        Station(name: "NPO Klassiek", url: URL(string: "https://icecast.omroep.nl/radio4-bb-mp3")!),
+        Station(name: "NPO FunX", url: URL(string: "https://icecast.omroep.nl/funx-bb-mp3")!),
         Station(name: "100% NL", url: URL(string: "https://stream.100p.nl/100pctnl.mp3")!),
+        Station(name: "100% NL Non-stop", url: URL(string: "https://stream.100p.nl/web02_mp3")!),
+        Station(name: "Joe", url: URL(string: "https://stream.joe.nl/joe/mp3")!),
+        Station(
+            name: "KINK",
+            url: URL(string: "https://playerservices.streamtheworld.com/api/livestream-redirect/KINK.mp3")!
+        ),
+        Station(
+            name: "Radio 10",
+            url: URL(string: "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3")!
+        ),
+        Station(
+            name: "Radio 538",
+            url: URL(string: "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3")!
+        ),
+        Station(name: "Radio Veronica", url: URL(string: "https://stream.radioveronica.nl/veronica.mp3")!),
+        Station(
+            name: "Sky Radio",
+            url: URL(string: "https://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIO.mp3")!
+        ),
+        Station(name: "SLAM!", url: URL(string: "https://stream.slam.nl/slam_mp3")!),
+        Station(name: "Sublime", url: URL(string: "https://stream.sublime.nl/sublime.mp3")!),
     ]
+
+    /// Qmusic and Joe send `Title - ARTIST`, the others the other way round.
+    var sendsTitleFirst: Bool {
+        ["stream.qmusic.nl", "stream.joe.nl"].contains(url.host())
+    }
 
     /// What is wrong with a typed or pasted station.
     public enum Problem: Error {

@@ -36,6 +36,12 @@ final class SpotifyPlayer: PlaylistPlayer {
         }
 
         let context: Context?
+        let isPlaying: Bool
+
+        private enum CodingKeys: String, CodingKey {
+            case context
+            case isPlaying = "is_playing"
+        }
     }
 
     func playlists() async throws -> [ChosenPlaylist] {
@@ -57,7 +63,10 @@ final class SpotifyPlayer: PlaylistPlayer {
         guard let phone = SpotifyDevice.phone(in: devices)?.id else { throw MusicProblem.spotifyAsleep }
         // Empty when nothing has played for a while.
         let state = try? JSONDecoder().decode(State.self, from: try await send("GET", player()))
-        let body = state?.context?.uri == chosen.id ? nil : try JSONEncoder().encode(["context_uri": chosen.id])
+        let isChosen = state?.context?.uri == chosen.id
+        // Spotify refuses to start what is already playing.
+        if isChosen, state?.isPlaying == true { return }
+        let body = isChosen ? nil : try JSONEncoder().encode(["context_uri": chosen.id])
         let url = player("play").appending(queryItems: [URLQueryItem(name: "device_id", value: phone)])
         _ = try await send("PUT", url, body: body)
     }

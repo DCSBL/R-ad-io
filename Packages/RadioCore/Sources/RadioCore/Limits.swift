@@ -8,8 +8,10 @@ public enum Limits {
     public static let musicBelow: Float = 0.2
     /// Music has to last this long before the radio comes back, so a jingle in an ad block does not count.
     public static let musicBeforeReturn: Double = 12
+    /// Shorter when the radio is only turned down, because coming back too early costs little there.
+    public static let musicBeforeLouder: Double = 3
     /// Choices for "Wissel na", in seconds of talk.
-    public static let talkChoices = [10, 20, 45]
+    public static let talkChoices = [5, 10, 20, 45]
     public static let defaultTalkSeconds = 20
     public static let stationNameLength = 60
     public static let logLines = 500

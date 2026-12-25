@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import RadioCore
+import UIKit
 
 /// The one place that changes what is playing. Screens read it and call its functions.
 @MainActor @Observable
@@ -10,12 +11,20 @@ final class Mixer {
     private(set) var isConnecting = false
     private(set) var content = Content.unknown
     private(set) var talkAverage: Float = 0
-    private(set) var title = ""
+    /// What the station says it plays, nil when it says nothing or only its own name.
+    private(set) var track: Track?
     /// A translation key for what went wrong, nil when all is well.
     private(set) var problem: String?
     private(set) var stations: [Station]
     private(set) var station: Station
     private(set) var playlist: ChosenPlaylist?
+
+    var talkAction: TalkAction {
+        didSet {
+            UserDefaults.standard.set(talkAction.rawValue, forKey: Keys.talkAction)
+            if playing == .quiet { playRadio() }
+        }
+    }
 
     var talkSeconds: Int {
         didSet { UserDefaults.standard.set(talkSeconds, forKey: Keys.talkSeconds) }
@@ -53,6 +62,7 @@ final class Mixer {
         static let ownStations = "ownStations"
         static let station = "station"
         static let playlist = "playlist"
+        static let talkAction = "talkAction"
         static let talkSeconds = "talkSeconds"
         static let switchesByItself = "switchesByItself"
         static let usesSpotify = "usesSpotify"
@@ -62,11 +72,15 @@ final class Mixer {
         spotifyPlayer = SpotifyPlayer(account: spotify)
         usesSpotify = UserDefaults.standard.bool(forKey: Keys.usesSpotify)
         let own: [Station] = Self.load(Keys.ownStations) ?? []
-        let all = Station.builtIn + own
+        let all = own.filter { mine in !Station.builtIn.contains { $0.url == mine.url } } + Station.builtIn
         let saved: Station? = Self.load(Keys.station)
         stations = all
-        station = all.first { $0 == saved } ?? all[0]
-        playlist = Self.load(Keys.playlist)
+        station = all.first { $0.url == saved?.url } ?? Station.builtIn[0]
+        let chosen: ChosenPlaylist? = Self.load(Keys.playlist)
+        playlist = chosen
+        // Turning down works without any music service, so that is the start.
+        talkAction = UserDefaults.standard.string(forKey: Keys.talkAction).flatMap { TalkAction(rawValue: $0) }
+            ?? (chosen == nil ? .lower : .playlist)
         let seconds = UserDefaults.standard.integer(forKey: Keys.talkSeconds)
         talkSeconds = Limits.talkChoices.contains(seconds) ? seconds : Limits.defaultTalkSeconds
         switchesByItself = UserDefaults.standard.bool(forKey: Keys.switchesByItself)
@@ -95,7 +109,7 @@ final class Mixer {
 
     func add(_ station: Station) {
         guard !stations.contains(where: { $0.url == station.url }) else { return choose(station) }
-        stations.append(station)
+        stations.insert(station, at: 0)
         saveOwnStations()
         choose(station)
     }
@@ -108,7 +122,7 @@ final class Mixer {
         guard canRemove(station) else { return }
         stations.removeAll { $0 == station }
         saveOwnStations()
-        if self.station == station { choose(stations[0]) }
+        if self.station == station { choose(Station.builtIn[0]) }
     }
 
     func choose(_ playlist: ChosenPlaylist) async {
@@ -124,20 +138,31 @@ final class Mixer {
         if playing == .playlist { pauseMusic() }
         do {
             if playing == nil || reconnect {
-                title = ""
+                track = nil
                 startJudging()
                 isConnecting = true
                 try radio.play(station)
+            } else if playing == .quiet {
+                radio.louder()
             } else {
                 try radio.setAudible(true)
             }
             playing = .radio
             notifier.withdraw()
-            rules.sourceChanged(time: now)
+            rules.sourceChanged()
             log.add("radio")
         } catch {
             fail("problem.audio", error)
         }
+    }
+
+    /// Turns the radio down or silent until there is music again.
+    func quieten() {
+        guard playing == .radio, start == nil, talkAction != .playlist else { return }
+        radio.quieten(talkAction)
+        playing = .quiet
+        rules.sourceChanged()
+        log.add(talkAction.rawValue)
     }
 
     func playPlaylist() async {
@@ -151,11 +176,15 @@ final class Mixer {
             // Quiet and mixable first, otherwise the music app would end our stream and with it the detection.
             try radio.setAudible(false)
             let player = player(for: playlist.service)
-            try await player.play(playlist)
+            do {
+                try await player.play(playlist)
+            } catch MusicProblem.spotifyAsleep {
+                try await wakeSpotify(for: playlist, mine)
+            }
             // Someone may have stopped while the music was starting.
             guard start == mine else { return await player.pause() }
             playing = .playlist
-            rules.sourceChanged(time: now)
+            rules.sourceChanged()
             log.add("playlist")
         } catch {
             guard start == mine else { return }
@@ -174,7 +203,7 @@ final class Mixer {
         isConnecting = false
         content = .unknown
         talkAverage = 0
-        title = ""
+        track = nil
         log.add("stop")
     }
 
@@ -187,18 +216,28 @@ final class Mixer {
         spotify.disconnect()
     }
 
-    /// Spotify only takes commands while its app is awake, so a person has to open it.
-    var needsSpotifyOpen: Bool { problem == Self.spotifyAsleep }
-
-    /// Opens Spotify at the playlist. After that the button is for playing again.
-    func openSpotify(with open: (URL) -> Void) {
-        problem = nil
-        if let playlist, let url = URL(string: playlist.id) { open(url) }
-    }
-
     // MARK: Music
 
-    private static let spotifyAsleep = "problem.spotifyAsleep"
+    /// Spotify only takes commands while its app is awake, and iOS lets nothing but opening it wake it. So this opens
+    /// Spotify at the playlist and presses play from here as soon as it answers. Not possible from the background.
+    private func wakeSpotify(for playlist: ChosenPlaylist, _ mine: UUID) async throws {
+        for _ in 0..<10 where UIApplication.shared.applicationState == .inactive {
+            try await Task.sleep(for: .milliseconds(200))
+        }
+        guard UIApplication.shared.applicationState == .active, let url = URL(string: playlist.id),
+              await UIApplication.shared.open(url) else { throw MusicProblem.spotifyAsleep }
+        log.add("open Spotify")
+        for _ in 0..<10 {
+            try await Task.sleep(for: .seconds(1.5))
+            guard start == mine else { return }
+            do {
+                return try await spotifyPlayer.play(playlist)
+            } catch MusicProblem.spotifyAsleep {
+                continue
+            }
+        }
+        throw MusicProblem.spotifyAsleep
+    }
 
     private func player(for service: MusicService) -> any PlaylistPlayer {
         switch service {
@@ -228,7 +267,7 @@ final class Mixer {
     private func explanation(_ error: any Error, _ service: MusicService) -> String {
         switch (error as? MusicProblem, service) {
         case (.playlistGone, _): "problem.playlistGone"
-        case (.spotifyAsleep, _): Self.spotifyAsleep
+        case (.spotifyAsleep, _): "problem.spotifyAsleep"
         case (.spotifyRefuses, _): "problem.spotifyRefuses"
         case (.denied, .spotify): "problem.spotifyDenied"
         case (_, .spotify): "problem.spotify"
@@ -244,9 +283,9 @@ final class Mixer {
             isConnecting = false
             problem = nil
             log.add("connected")
-        case .title(let title):
-            self.title = title
-            log.add("title: \(title)")
+        case .track(let track):
+            self.track = track
+            log.add("track: \(track.map { "\($0.artist) - \($0.title)" } ?? "none")")
         case .lost(let reason):
             guard playing != nil else { return }
             isConnecting = true
@@ -257,7 +296,7 @@ final class Mixer {
             if playing != nil { stop() }
         case .interruptionEnded(let shouldResume):
             // Only back to the radio: the playlist is started by a person.
-            if shouldResume, resumeAfterInterruption == .radio { playRadio() }
+            if shouldResume, let before = resumeAfterInterruption, before != .playlist { playRadio() }
             resumeAfterInterruption = nil
         case .outputGone, .stopPressed:
             if playing != nil { stop() }
@@ -284,17 +323,18 @@ final class Mixer {
         }
     }
 
-    private func follow(_ advice: Source) {
+    private func follow(_ advice: SwitchRules.Advice) {
         log.add("advice: \(advice.rawValue)")
         switch advice {
-        case .radio:
+        case .returnToRadio:
             playRadio()
-        case .playlist:
+        case .leaveRadio:
+            guard talkAction == .playlist else { return quieten() }
             guard let playlist else { return }
             if switchesByItself {
                 Task { await playPlaylist() }
             } else {
-                notifier.offer(playlist.name, station: station.name)
+                notifier.offer(playlist, station: station.name)
             }
         }
     }

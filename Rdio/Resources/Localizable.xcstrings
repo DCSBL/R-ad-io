@@ -315,7 +315,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotify slaapt. Open Spotify, speel iets en kom terug."
+            "value": "Spotify slaapt. Open Rdio en tik op de knop hieronder, dan maken we Spotify wakker."
           }
         }
       }
@@ -349,6 +349,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terug naar %@"
+          }
+        }
+      }
+    },
+    "radio.louder": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet geluid terug"
+          }
+        }
+      }
+    },
+    "radio.lower": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet zachter"
+          }
+        }
+      }
+    },
+    "radio.mute": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet stil"
           }
         }
       }
@@ -448,17 +481,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "De Client Secret heb je niet nodig."
-          }
-        }
-      }
-    },
-    "spotify.open": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Spotify"
           }
         }
       }
@@ -694,6 +716,17 @@
         }
       }
     },
+    "status.lowered": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachter tot er weer muziek is"
+          }
+        }
+      }
+    },
     "status.music": {
       "extractionState": "manual",
       "localizations": {
@@ -712,6 +745,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Er is weer muziek op de radio"
+          }
+        }
+      }
+    },
+    "status.muted": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stil tot er weer muziek is"
           }
         }
       }
@@ -749,13 +793,57 @@
         }
       }
     },
-    "status.track %@": {
+    "status.track %@ %@": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@"
+            "value": "%1$@ - %2$@"
+          }
+        }
+      }
+    },
+    "talk.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dan"
+          }
+        }
+      }
+    },
+    "talk.action.lower": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet radio zachter"
+          }
+        }
+      }
+    },
+    "talk.action.mute": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet radio stil"
+          }
+        }
+      }
+    },
+    "talk.action.playlist": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel afspeellijst"
           }
         }
       }
@@ -766,7 +854,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meld na"
+            "value": "Na"
           }
         }
       }
@@ -782,13 +870,24 @@
         }
       }
     },
-    "talk.footer": {
+    "talk.footer.playlist": {
       "extractionState": "manual",
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Praat de radio langer door, dan krijg je een melding om je afspeellijst te starten. Is er weer muziek, dan komt de radio terug. De radio loopt intussen door en gebruikt data."
+            "value": "Je krijgt een melding om je afspeellijst te starten. Is er weer muziek, dan komt de radio terug. De radio loopt intussen door en gebruikt data."
+          }
+        }
+      }
+    },
+    "talk.footer.quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De radio wordt vanzelf weer harder als er muziek is."
           }
         }
       }

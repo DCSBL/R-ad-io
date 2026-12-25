@@ -1,0 +1,25 @@
+name: Station check
+
+on:
+  pull_request:
+    paths:
+      - Packages/RadioCore/Sources/RadioCore/Station.swift
+      - tools/check_stations.py
+      - .github/workflows/stations.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stations:
+    name: Listen to every station
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ask every station for sound and titles
+        run: python3 tools/check_stations.py
