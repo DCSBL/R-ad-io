@@ -1,0 +1,26 @@
+name: Look
+on:
+  push:
+    branches: [claude/look-tmp-p6d2]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          xcodebuild test -project 'R(ad)io.xcodeproj' -scheme 'R(ad)io' -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -parallel-testing-enabled NO '-only-testing:R(ad)ioUITests/ScreenshotTests' \
+            -resultBundlePath "$RUNNER_TEMP/r.xcresult" > "$RUNNER_TEMP/x.log" 2>&1 || true
+          grep -E 'error:|Test Case.*(passed|failed)' "$RUNNER_TEMP/x.log" | sort -u | head -40
+          mkdir -p "$RUNNER_TEMP/raw"; cd "$RUNNER_TEMP/raw"
+          xcrun xcresulttool export attachments --path ../r.xcresult --output-path .
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' manifest.json |
+            grep -E '[0-9]-[a-z-]+-(light|dark)_' | while IFS=$'\t' read -r f n; do
+              sips -Z 1000 -s format jpeg -s formatOptions 60 "$f" --out o.jpg >/dev/null
+              echo "PICTURE ${n%%_*} $(base64 -i o.jpg | tr -d '\n')"
+            done
